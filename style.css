@@ -1825,6 +1825,62 @@ textarea {
 
 /* 16. Print Stylesheet (Official Rating Sheet)
    -------------------------------------------------------------------------- */
+
+/* ============================================================================
+   17. ADMIN BASE REGISTERED TAKERS DIRECTORY & TAKER TWO-PANE MESSENGER
+   ============================================================================ */
+
+#admin-base-takers-search {
+  font-size: 0.78rem;
+  min-height: 34px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+#admin-base-takers-search:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(180, 138, 62, 0.22);
+}
+
+#admin-base-takers-tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+#admin-base-takers-tbody tr:hover {
+  background-color: #F8FAFD;
+}
+
+#taker-chat-search {
+  min-height: 36px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+#taker-chat-search:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.14);
+}
+
+#taker-chat-list button {
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+#taker-chat-list button:hover {
+  background-color: #F8FAFD;
+}
+
+.taker-chat-filter-btn {
+  min-height: 30px;
+}
+
+@media (max-width: 1023px) {
+  #view-chat > .formal-card {
+    height: calc(100dvh - 10.5rem);
+    min-height: 460px;
+  }
+}
+
+
 @media print {
   @page {
     size: A4 portrait;
