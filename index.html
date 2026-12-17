@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F2342">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>MTLE Licensure Examination Preparation Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -100,6 +103,50 @@
       color: #0F2342;
     }
 
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: rgba(15, 35, 66, 0.08);
+    }
+
+    button, a, input, select {
+      touch-action: manipulation;
+    }
+
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .sync-pulse {
+      animation: pulseSync 1.4s ease-in-out infinite;
+    }
+
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      .option-card {
+        min-height: 50px;
+      }
+      .q-nav-cell {
+        min-height: 38px;
+      }
+      body {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
@@ -109,8 +156,20 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Initial Cloud Session Loading Overlay -->
+  <div id="auth-loading-overlay" class="fixed inset-0 z-50 bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center no-print">
+    <div class="w-12 h-12 rounded-full bg-[#0F2342] border-2 border-[#B48A3E] flex items-center justify-center mb-3 shadow-md">
+      <svg class="w-6 h-6 text-[#E2C27D] animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2L3 7v6c0 5.25 3.83 10.16 9 11 5.17-.84 9-5.75 9-11V7l-9-5z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <p class="font-serif-formal text-base font-bold text-[#0F2342]">MTLE Preparation Portal</p>
+    <p class="text-xs text-slate-500 mt-1">Connecting to cloud sync &amp; verifying examinee session...</p>
+  </div>
+
   <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- In-Page Modal Overlay -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4 no-print">
@@ -263,9 +322,9 @@
                 class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
             </div>
 
-            <button type="submit" class="w-full py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
+            <button id="login-submit-btn" type="submit" class="w-full min-h-[44px] py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
               <i data-lucide="log-in" class="w-4 h-4"></i>
-              Log In to Portal
+              <span id="login-submit-label">Log In to Portal</span>
             </button>
 
             <p class="text-xs text-center text-slate-500 pt-2">
@@ -324,9 +383,9 @@
               </div>
             </div>
 
-            <button type="submit" class="w-full py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
+            <button id="signup-submit-btn" type="submit" class="w-full min-h-[44px] py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
               <i data-lucide="user-plus" class="w-4 h-4"></i>
-              Create Examinee Account
+              <span id="signup-submit-label">Create Examinee Account</span>
             </button>
 
             <p class="text-xs text-center text-slate-500 pt-1">
@@ -337,7 +396,7 @@
 
           <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-            <span>Account credentials and score histories are stored securely in your browser for private review.</span>
+            <span>Your examinee account and score history sync securely in real time across all your devices via Firebase Cloud.</span>
           </div>
         </div>
       </section>
@@ -383,23 +442,37 @@
           </nav>
 
           <!-- User Controls -->
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div id="sync-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200" title="Multi-device Cloud Sync status">
+              <span id="sync-status-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="sync-status-text">Cloud Synced</span>
+            </div>
             <div class="hidden sm:block text-right">
               <p id="header-user-name" class="text-xs font-semibold text-white leading-tight"></p>
               <p id="header-user-id" class="text-[11px] text-slate-300 tabular-nums"></p>
             </div>
-            <button id="logout-btn" type="button" class="px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
+            <button id="logout-btn" type="button" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Sign Out</span>
             </button>
-            <button id="mobile-menu-btn" type="button" class="md:hidden p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded" aria-label="Toggle Menu">
+            <button id="mobile-menu-btn" type="button" class="md:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Menu">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
           </div>
         </div>
 
         <!-- Mobile Nav Dropdown -->
-        <div id="mobile-nav" class="hidden md:hidden pb-3 pt-1 border-t border-slate-700 space-y-1">
+        <div id="mobile-nav" class="hidden md:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
+          <div class="px-3 py-2 rounded bg-white/5 flex items-center justify-between gap-2 mb-1">
+            <div class="min-w-0">
+              <p id="mobile-user-name" class="text-xs font-semibold text-white truncate"></p>
+              <p id="mobile-user-id" class="text-[11px] text-slate-300 tabular-nums"></p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-medium text-slate-200 shrink-0">
+              <span id="mobile-sync-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="mobile-sync-text">Synced</span>
+            </span>
+          </div>
           <button type="button" data-nav="subjects" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-white bg-white/10 flex items-center gap-2">
             <i data-lucide="book-open" class="w-4 h-4"></i> Subject Exams
           </button>
@@ -461,7 +534,7 @@
       <!-- VIEW 2: EXAMINATION ROOM -->
       <section id="view-exam" class="hidden space-y-5">
         <!-- Sticky Exam Control Header -->
-        <div class="formal-card p-4 flex flex-wrap items-center justify-between gap-3 border-t-4 border-t-[#0F2342] sticky top-[4.25rem] z-20">
+        <div class="formal-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-t-4 border-t-[#0F2342] sticky top-[4.15rem] z-20">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span id="exam-badge-day" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF3FA] text-[#0F2342] border border-[#D4DFEE]"></span>
@@ -519,13 +592,13 @@
 
             <!-- Bottom Navigation -->
             <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <button id="exam-prev-btn" type="button" class="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
+              <button id="exam-prev-btn" type="button" class="min-h-[44px] px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
               </button>
               <p class="text-[11px] text-slate-500 hidden sm:block">
                 You may click <strong>Submit Exam</strong> at any item to record your score immediately.
               </p>
-              <button id="exam-next-btn" type="button" class="px-4 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
+              <button id="exam-next-btn" type="button" class="min-h-[44px] px-4 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
                 Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
@@ -749,7 +822,59 @@
     </footer>
   </div>
 
-  <script>
+  <script type="module">
+    // =========================================================================
+    // FIREBASE CLOUD AUTH & REAL-TIME MULTI-DEVICE SYNC (mtle-simulator-2026)
+    // =========================================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCs_zo4eJdBpwhxKmcP-CquFBl331EyzEs",
+      authDomain: "mtle-simulator-2026.firebaseapp.com",
+      projectId: "mtle-simulator-2026",
+      storageBucket: "mtle-simulator-2026.firebasestorage.app",
+      messagingSenderId: "799611016783",
+      appId: "1:799611016783:web:790e0cb470993d36a87c3a",
+      measurementId: "G-26B70J566W"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    try { getAnalytics(firebaseApp); } catch (_) { /* Optional in private/blocked browsers */ }
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const BOARD_CLUSTER_MAP = {
+      cc: 'clinical_chemistry',
+      mp: 'microbiology_parasitology',
+      cm: 'clinical_microscopy',
+      hema: 'hematology',
+      bbis: 'blood_banking_serology',
+      htmle: 'htmle'
+    };
+
     // =========================================================================
     // EMBEDDED VERIFIED QUESTION BANK (10 SUBJECTS, 1,100 ITEMS)
     // =========================================================================
@@ -767,52 +892,8 @@
     const SUBJECT_ORDER = ['cc1', 'cc2', 'bact', 'mvp', 'cm', 'hema1', 'hema2', 'bb', 'is', 'htmle'];
 
     // =========================================================================
-    // STORAGE HELPERS (SANDBOX-SAFE localStorage WITH IN-MEMORY FALLBACK)
+    // UTILITIES & CLOUD SYNC HELPERS
     // =========================================================================
-    const LS_USERS_KEY = 'mtle_portal_users_v1';
-    const LS_SESSION_KEY = 'mtle_portal_session_v1';
-    const LS_ATTEMPTS_PREFIX = 'mtle_portal_attempts_v1_';
-    const memStore = {};
-
-    function safeGet(key, fallback) {
-      try {
-        const raw = window.localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return key in memStore ? memStore[key] : fallback;
-      }
-    }
-
-    function safeSet(key, value) {
-      memStore[key] = value;
-      try {
-        window.localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {
-        // Fallback already stored in memStore
-      }
-    }
-
-    function safeRemove(key) {
-      delete memStore[key];
-      try {
-        window.localStorage.removeItem(key);
-      } catch (e) {}
-    }
-
-    // Simple deterministic client-side hash for password verification
-    function hashPassword(email, password) {
-      const str = email.toLowerCase().trim() + '::mtle_ra5527::' + password;
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -823,7 +904,7 @@
     }
 
     function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
+      const s = Math.max(0, Math.floor(sec || 0));
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const r = s % 60;
@@ -832,11 +913,97 @@
     }
 
     function formatDateTime(iso) {
+      if (!iso) return 'Just now';
       const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Just now';
       return d.toLocaleString(undefined, {
         year: 'numeric', month: 'short', day: '2-digit',
         hour: '2-digit', minute: '2-digit'
       });
+    }
+
+    function setSyncStatus(status, label) {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const mDot = document.getElementById('mobile-sync-dot');
+      const mText = document.getElementById('mobile-sync-text');
+      const colorMap = {
+        synced: 'bg-emerald-400',
+        syncing: 'bg-amber-400 sync-pulse',
+        offline: 'bg-slate-400',
+        error: 'bg-red-400'
+      };
+      const dotCls = 'sync-dot ' + (colorMap[status] || colorMap.synced);
+      if (dot) dot.className = dotCls;
+      if (text) text.textContent = label || 'Cloud Synced';
+      if (mDot) mDot.className = dotCls;
+      if (mText) mText.textContent = status === 'synced' ? 'Synced' : (label || 'Syncing');
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = err && err.code ? err.code : '';
+      switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          return 'Invalid email address or password. If you are new, please create an examinee account.';
+        case 'auth/email-already-in-use':
+          return 'An examinee account with this email already exists. Please log in instead.';
+        case 'auth/invalid-email':
+          return 'Please enter a valid email address.';
+        case 'auth/weak-password':
+          return 'Password must be at least 6 characters long.';
+        case 'auth/too-many-requests':
+          return 'Too many attempts. Please wait a moment and try again.';
+        case 'auth/network-request-failed':
+          return 'Network connection error. Please check your internet connection and try again.';
+        case 'auth/unauthorized-domain':
+          return 'This website domain is not yet authorized in Firebase. Add your Vercel domain in Firebase Console -> Authentication -> Settings -> Authorized domains.';
+        case 'permission-denied':
+          return 'Cloud sync blocked by Firestore Rules. Publish firestore_rules.txt in Firebase Console -> Firestore Database -> Rules.';
+        default:
+          return (err && err.message) ? err.message.replace(/^Firebase:\s*/i, '') : 'An unexpected error occurred. Please try again.';
+      }
+    }
+
+    function normalizeFirestoreAttempt(docId, data, fallbackTakeNum) {
+      const subj = EXAM_BANK[data.subjectId];
+      const meta = subj ? subj.meta : {};
+      let submittedIso = data.clientSubmittedAt || new Date().toISOString();
+      if (data.submittedAt && typeof data.submittedAt.toDate === 'function') {
+        submittedIso = data.submittedAt.toDate().toISOString();
+      } else if (typeof data.submittedAt === 'string') {
+        submittedIso = data.submittedAt;
+      }
+
+      const totalItems = Number(data.totalItems ?? meta.totalItems ?? 100);
+      const correct = Number(data.correct ?? data.correctCount ?? 0);
+      const answeredItems = Number(data.answeredItems ?? data.answeredCount ?? 0);
+      const incorrect = Number(data.incorrect ?? Math.max(0, answeredItems - correct));
+      const unanswered = Number(data.unanswered ?? Math.max(0, totalItems - answeredItems));
+      const boardRating = Number(data.boardRating ?? data.percentage ?? (totalItems > 0 ? (correct / totalItems) * 100 : 0));
+      const attemptedAccuracy = Number(data.attemptedAccuracy ?? (answeredItems > 0 ? (correct / answeredItems) * 100 : 0));
+
+      return {
+        id: docId,
+        subjectId: data.subjectId,
+        subjectName: data.subjectName || meta.name || data.subjectId,
+        boardGroup: data.boardGroup || meta.boardGroup || 'cc',
+        boardGroupName: data.boardGroupName || meta.boardGroupName || '',
+        isMajor: typeof data.isMajor === 'boolean' ? data.isMajor : Boolean(meta.isMajor),
+        takeNumber: Number(data.takeNumber || fallbackTakeNum || 1),
+        submittedAt: submittedIso,
+        submittedAtItem: Number(data.submittedAtItem || totalItems),
+        totalItems,
+        answeredItems,
+        correct,
+        incorrect,
+        unanswered,
+        boardRating: Number(boardRating.toFixed(2)),
+        attemptedAccuracy: Number(attemptedAccuracy.toFixed(2)),
+        elapsedSec: Number(data.elapsedSec || 0),
+        itemRecords: Array.isArray(data.itemRecords) ? data.itemRecords : []
+      };
     }
 
     // =========================================================================
@@ -855,6 +1022,19 @@
       chartInstance: null
     };
 
+    let unsubProfile = null;
+    let unsubAttempts = null;
+    let pendingSignupProfile = null;
+    let initialAttemptsLoaded = false;
+    let lastKnownAttemptIds = new Set();
+
+    function stopCloudListeners() {
+      if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+      if (unsubAttempts) { unsubAttempts(); unsubAttempts = null; }
+      initialAttemptsLoaded = false;
+      lastKnownAttemptIds = new Set();
+    }
+
     // =========================================================================
     // UI HELPERS: TOAST & MODAL
     // =========================================================================
@@ -872,7 +1052,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3600);
     }
 
     function openModal(title, bodyHtml, actions) {
@@ -903,8 +1083,23 @@
       overlay.classList.remove('flex');
     }
 
+    function hideAuthLoading() {
+      const el = document.getElementById('auth-loading-overlay');
+      if (el) el.classList.add('hidden');
+    }
+
+    function updateUserHeaderUI(user) {
+      if (!user) return;
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('header-user-id').textContent = user.examineeId;
+      const mName = document.getElementById('mobile-user-name');
+      const mId = document.getElementById('mobile-user-id');
+      if (mName) mName.textContent = user.name;
+      if (mId) mId.textContent = user.examineeId;
+    }
+
     // =========================================================================
-    // AUTHENTICATION LOGIC
+    // AUTHENTICATION & REAL-TIME MULTI-DEVICE SYNC LOGIC
     // =========================================================================
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('login-form');
@@ -931,9 +1126,11 @@
       }
     }
 
-    function handleSignUp(e) {
+    async function handleSignUp(e) {
       e.preventDefault();
       const errEl = document.getElementById('signup-error');
+      const btn = document.getElementById('signup-submit-btn');
+      const label = document.getElementById('signup-submit-label');
       errEl.classList.add('hidden');
 
       const name = document.getElementById('signup-name').value.trim();
@@ -959,77 +1156,202 @@
         return;
       }
 
-      const users = safeGet(LS_USERS_KEY, {});
-      if (users[email]) {
-        errEl.textContent = 'An examinee account with this email already exists. Please log in instead.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      btn.disabled = true;
+      label.textContent = 'Creating Examinee Account...';
 
       const examineeId = 'MTLE-' + String(Math.floor(100000 + Math.random() * 900000));
-      const newUser = {
+      pendingSignupProfile = {
         email,
         name,
         school: school || 'Independent Reviewee',
         target,
-        examineeId,
-        passwordHash: hashPassword(email, password),
-        createdAt: new Date().toISOString()
+        examineeId
       };
-      users[email] = newUser;
-      safeSet(LS_USERS_KEY, users);
-      safeSet(LS_SESSION_KEY, { email });
 
-      document.getElementById('signup-form').reset();
-      enterPortal(newUser);
-      showToast(`Account registered. Welcome, ${newUser.name}.`, 'success');
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name }).catch(() => {});
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          uid: cred.user.uid,
+          email,
+          name,
+          school: school || 'Independent Reviewee',
+          target,
+          examineeId,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        document.getElementById('signup-form').reset();
+        showToast(`Account registered & cloud sync active. Welcome, ${name}.`, 'success');
+      } catch (err) {
+        pendingSignupProfile = null;
+        errEl.textContent = friendlyFirebaseError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Create Examinee Account';
+      }
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+      const label = document.getElementById('login-submit-label');
       errEl.classList.add('hidden');
 
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
-      const users = safeGet(LS_USERS_KEY, {});
-      const user = users[email];
 
-      if (!user || user.passwordHash !== hashPassword(email, password)) {
-        errEl.textContent = 'Invalid email address or password. If you are new, please create an examinee account.';
+      if (!email || !password) {
+        errEl.textContent = 'Please enter your email address and password.';
         errEl.classList.remove('hidden');
         return;
       }
 
-      safeSet(LS_SESSION_KEY, { email });
-      document.getElementById('login-form').reset();
-      enterPortal(user);
-      showToast(`Signed in as ${user.name}.`, 'info');
+      btn.disabled = true;
+      label.textContent = 'Signing In...';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById('login-form').reset();
+      } catch (err) {
+        errEl.textContent = friendlyFirebaseError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Log In to Portal';
+      }
     }
 
     function enterPortal(user) {
       state.user = user;
-      state.attempts = safeGet(LS_ATTEMPTS_PREFIX + user.email, []);
       document.getElementById('auth-view').classList.add('hidden');
       const shell = document.getElementById('portal-shell');
       shell.classList.remove('hidden');
       shell.classList.add('flex');
 
-      document.getElementById('header-user-name').textContent = user.name;
-      document.getElementById('header-user-id').textContent = user.examineeId;
-
+      updateUserHeaderUI(user);
       populateHistoryFilter();
       navigateTo('subjects');
       if (window.lucide) lucide.createIcons();
     }
 
+    function startCloudSync(firebaseUser) {
+      stopCloudListeners();
+      setSyncStatus('syncing', 'Syncing...');
+
+      const uid = firebaseUser.uid;
+      const fallbackProfile = pendingSignupProfile || {
+        uid,
+        email: firebaseUser.email || '',
+        name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Examinee'),
+        school: 'Independent Reviewee',
+        target: 'March 2026 MTLE',
+        examineeId: 'MTLE-' + uid.slice(0, 6).toUpperCase()
+      };
+      pendingSignupProfile = null;
+
+      enterPortal({ ...fallbackProfile, uid });
+      hideAuthLoading();
+
+      // 1. Real-time Examinee Profile Listener
+      const userDocRef = doc(db, 'users', uid);
+      unsubProfile = onSnapshot(userDocRef, async (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.user = {
+            uid,
+            email: d.email || fallbackProfile.email,
+            name: d.name || fallbackProfile.name,
+            school: d.school || 'Independent Reviewee',
+            target: d.target || 'March 2026 MTLE',
+            examineeId: d.examineeId || fallbackProfile.examineeId
+          };
+          updateUserHeaderUI(state.user);
+          if (state.view === 'subjects') renderSubjectsDashboard();
+          if (state.view === 'summary') renderSummaryView();
+        } else {
+          // Auto-create profile document if account existed without one
+          try {
+            await setDoc(userDocRef, {
+              uid,
+              email: fallbackProfile.email,
+              name: fallbackProfile.name,
+              school: fallbackProfile.school,
+              target: fallbackProfile.target,
+              examineeId: fallbackProfile.examineeId,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } catch (_) {}
+        }
+      }, (err) => {
+        setSyncStatus('error', 'Sync Error');
+        if (err && err.code === 'permission-denied') {
+          showToast(friendlyFirebaseError(err), 'warn');
+        }
+      });
+
+      // 2. Real-time Multi-Device Attempts Listener
+      const attemptsQuery = query(
+        collection(db, 'users', uid, 'attempts'),
+        orderBy('submittedAt', 'asc')
+      );
+
+      unsubAttempts = onSnapshot(attemptsQuery, { includeMetadataChanges: true }, (snapshot) => {
+        const subjectCounters = {};
+        const list = [];
+        snapshot.forEach(docSnap => {
+          const raw = docSnap.data();
+          const sid = raw.subjectId;
+          subjectCounters[sid] = (subjectCounters[sid] || 0) + 1;
+          list.push(normalizeFirestoreAttempt(docSnap.id, raw, subjectCounters[sid]));
+        });
+
+        const incomingIds = new Set(list.map(a => a.id));
+        const hasRemoteAddition = initialAttemptsLoaded && !snapshot.metadata.hasPendingWrites &&
+          list.some(a => !lastKnownAttemptIds.has(a.id));
+
+        state.attempts = list;
+        lastKnownAttemptIds = incomingIds;
+        initialAttemptsLoaded = true;
+
+        if (snapshot.metadata.fromCache && !navigator.onLine) {
+          setSyncStatus('offline', 'Offline Cache');
+        } else if (snapshot.metadata.hasPendingWrites) {
+          setSyncStatus('syncing', 'Saving...');
+        } else {
+          setSyncStatus('synced', 'Cloud Synced');
+        }
+
+        // Refresh active non-exam views without interrupting an exam in progress
+        if (state.view === 'subjects') renderSubjectsDashboard();
+        else if (state.view === 'summary') renderSummaryView();
+        else if (state.view === 'history') renderHistoryView();
+
+        if (hasRemoteAddition) {
+          showToast('New exam score synced from another device.', 'info');
+        }
+      }, (err) => {
+        setSyncStatus('error', 'Sync Error');
+        showToast(friendlyFirebaseError(err), 'warn');
+      });
+    }
+
     function handleLogout() {
-      const doLogout = () => {
+      const doLogout = async () => {
         stopExamTimer();
+        stopCloudListeners();
         state.activeExam = null;
         state.user = null;
         state.attempts = [];
-        safeRemove(LS_SESSION_KEY);
+        try {
+          await signOut(auth);
+        } catch (err) {
+          showToast(friendlyFirebaseError(err), 'warn');
+        }
         document.getElementById('portal-shell').classList.add('hidden');
         document.getElementById('portal-shell').classList.remove('flex');
         document.getElementById('auth-view').classList.remove('hidden');
@@ -1563,6 +1885,10 @@
           ex.currentIdx = i;
           renderExamQuestion();
           renderExamNavGrid();
+          if (window.innerWidth < 1024) {
+            document.getElementById('exam-nav-panel').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         });
         grid.appendChild(cell);
       }
@@ -1607,12 +1933,12 @@
       ]);
     }
 
-    function finalizeAndRecordExam() {
+    async function finalizeAndRecordExam() {
       const ex = state.activeExam;
-      if (!ex) return;
+      if (!ex || !state.user) return;
       stopExamTimer();
 
-      const total = ex.questions.length;
+      const total = Math.trunc(ex.questions.length);
       let correct = 0;
       let incorrect = 0;
       let unanswered = 0;
@@ -1632,40 +1958,82 @@
         };
       });
 
-      const answered = correct + incorrect;
-      const boardRating = total > 0 ? (correct / total) * 100 : 0;
-      const attemptedAccuracy = answered > 0 ? (correct / answered) * 100 : 0;
+      const answered = Math.trunc(correct + incorrect);
+      const correctInt = Math.trunc(correct);
+      const boardRating = total > 0 ? Number(((correctInt / total) * 100).toFixed(2)) : 0;
+      const attemptedAccuracy = answered > 0 ? Number(((correctInt / answered) * 100).toFixed(2)) : 0;
       const takeNumber = getSubjectAttempts(ex.subjectId).length + 1;
+      const nowIso = new Date().toISOString();
+      const boardCluster = BOARD_CLUSTER_MAP[ex.meta.boardGroup] || ex.meta.boardGroup || 'clinical_chemistry';
 
       const attempt = {
         id: 'att_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        subjectId: ex.subjectId,
-        subjectName: ex.meta.name,
+        subjectId: String(ex.subjectId),
+        subjectName: String(ex.meta.name),
         boardGroup: ex.meta.boardGroup,
         boardGroupName: ex.meta.boardGroupName,
-        isMajor: ex.meta.isMajor,
+        boardCluster,
+        isMajor: Boolean(ex.meta.isMajor),
         takeNumber,
-        submittedAt: new Date().toISOString(),
+        submittedAt: nowIso,
         submittedAtItem: ex.currentIdx + 1,
         totalItems: total,
         answeredItems: answered,
-        correct,
-        incorrect,
-        unanswered,
-        boardRating: Number(boardRating.toFixed(2)),
-        attemptedAccuracy: Number(attemptedAccuracy.toFixed(2)),
-        elapsedSec: ex.elapsedSec,
+        correct: correctInt,
+        incorrect: Math.trunc(incorrect),
+        unanswered: Math.trunc(unanswered),
+        boardRating,
+        attemptedAccuracy,
+        elapsedSec: Math.trunc(ex.elapsedSec || 0),
         itemRecords
       };
 
-      state.attempts.push(attempt);
-      safeSet(LS_ATTEMPTS_PREFIX + state.user.email, state.attempts);
       state.activeExam = null;
       state.activeReview = attempt;
       state.reviewFilter = 'all';
-
       navigateTo('review');
-      showToast(`Take #${takeNumber} recorded: ${attempt.boardRating.toFixed(2)}%`, attempt.boardRating >= 75 ? 'success' : 'info');
+
+      // Persist to Cloud Firestore (strictly matching firestore_rules.txt schema)
+      setSyncStatus('syncing', 'Saving...');
+      try {
+        const firestorePayload = {
+          subjectId: attempt.subjectId,
+          subjectName: attempt.subjectName,
+          boardCluster: attempt.boardCluster,
+          totalItems: total,
+          answeredCount: answered,
+          correctCount: correctInt,
+          percentage: boardRating,
+          passed: boardRating >= 75,
+          submittedAt: serverTimestamp(),
+          // Extended portal review fields
+          boardGroup: attempt.boardGroup,
+          boardGroupName: attempt.boardGroupName,
+          isMajor: attempt.isMajor,
+          takeNumber: attempt.takeNumber,
+          submittedAtItem: attempt.submittedAtItem,
+          answeredItems: answered,
+          correct: correctInt,
+          incorrect: attempt.incorrect,
+          unanswered: attempt.unanswered,
+          boardRating,
+          attemptedAccuracy,
+          elapsedSec: attempt.elapsedSec,
+          clientSubmittedAt: nowIso,
+          itemRecords
+        };
+
+        const docRef = await addDoc(collection(db, 'users', state.user.uid, 'attempts'), firestorePayload);
+        attempt.id = docRef.id;
+        lastKnownAttemptIds.add(docRef.id);
+        setSyncStatus('synced', 'Cloud Synced');
+        showToast(`Take #${takeNumber} saved & synced: ${boardRating.toFixed(2)}%`, boardRating >= 75 ? 'success' : 'info');
+      } catch (err) {
+        // Keep visible locally for this session while alerting the user
+        state.attempts.push(attempt);
+        setSyncStatus('error', 'Sync Error');
+        showToast(`Score recorded locally, but cloud sync failed: ${friendlyFirebaseError(err)}`, 'warn');
+      }
     }
 
     // =========================================================================
@@ -2205,14 +2573,29 @@
         renderHistoryView();
       });
 
-      // Restore session if already signed in
-      const sess = safeGet(LS_SESSION_KEY, null);
-      if (sess && sess.email) {
-        const users = safeGet(LS_USERS_KEY, {});
-        if (users[sess.email]) {
-          enterPortal(users[sess.email]);
+      // Monitor device online/offline state for Cloud Sync badge
+      window.addEventListener('online', () => {
+        if (state.user) setSyncStatus('synced', 'Cloud Synced');
+      });
+      window.addEventListener('offline', () => {
+        if (state.user) setSyncStatus('offline', 'Offline Cache');
+      });
+
+      // Firebase Authentication session & multi-device sync listener
+      onAuthStateChanged(auth, (firebaseUser) => {
+        if (firebaseUser) {
+          startCloudSync(firebaseUser);
+        } else {
+          stopCloudListeners();
+          state.user = null;
+          state.attempts = [];
+          document.getElementById('portal-shell').classList.add('hidden');
+          document.getElementById('portal-shell').classList.remove('flex');
+          document.getElementById('auth-view').classList.remove('hidden');
+          hideAuthLoading();
+          if (window.lucide) lucide.createIcons();
         }
-      }
+      });
 
       if (window.lucide) lucide.createIcons();
     });

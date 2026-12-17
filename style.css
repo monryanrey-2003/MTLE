@@ -3,6 +3,8 @@
    Aligned with PRC Medical Technologist Licensure Examination (RA 5527)
    ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap');
+
 /* 1. Design Tokens & Custom Properties
    -------------------------------------------------------------------------- */
 :root {
@@ -1357,6 +1359,95 @@ td,
 .toast--pass { border-left-color: #34D399; }
 .toast--fail { border-left-color: #F87171; }
 
+
+/* 10B. Firebase Cloud Sync Indicator, Auth Overlay & All-Device Touch Polish
+   -------------------------------------------------------------------------- */
+html,
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: rgba(15, 35, 66, 0.08);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.overflow-x-auto,
+.table-responsive,
+.exam-table-wrap,
+.portal-nav {
+  -webkit-overflow-scrolling: touch;
+}
+
+.font-serif-formal {
+  font-family: var(--font-serif, 'Merriweather', Georgia, 'Times New Roman', serif);
+}
+
+/* Firebase Auth Initialization Loading Overlay */
+#auth-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: var(--bg-canvas, #F4F6F9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* Real-Time Cloud Sync Status Pill */
+#sync-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #E2E8F0;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: #94A3B8;
+  transition: background-color 0.2s ease;
+}
+
+.sync-dot--synced {
+  background-color: #34D399;
+}
+
+.sync-dot--syncing {
+  background-color: #FBBF24;
+}
+
+.sync-dot--offline {
+  background-color: #F87171;
+}
+
+@keyframes pulseSync {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.sync-pulse {
+  animation: pulseSync 1.4s ease-in-out infinite;
+}
+
 /* 11. Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
@@ -1435,6 +1526,57 @@ td,
   }
 }
 
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Prevent automatic iOS Safari zoom on form inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Comfortable >= 44px mobile tap targets */
+  .btn,
+  .nav-btn {
+    min-height: 44px;
+  }
+
+  .option-card {
+    min-height: 50px;
+    padding: 0.9rem 1rem;
+  }
+
+  .q-nav-cell {
+    min-height: 38px;
+  }
+
+  .question-actions {
+    flex-wrap: wrap;
+  }
+
+  .toast-container,
+  #toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  #sync-status-pill {
+    font-size: 0.68rem;
+    padding: 0.2rem 0.55rem;
+  }
+}
+
 /* 12. Print Stylesheet (Official Rating Sheet)
    -------------------------------------------------------------------------- */
 @media print {
@@ -1456,6 +1598,9 @@ td,
   .navigator-panel,
   .modal-overlay,
   .toast-container,
+  #toast-container,
+  #auth-loading-overlay,
+  #sync-status-pill,
   .btn {
     display: none !important;
   }
