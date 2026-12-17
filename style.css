@@ -1577,7 +1577,253 @@ textarea {
   }
 }
 
-/* 12. Print Stylesheet (Official Rating Sheet)
+/* 12. Admin Console (Group Analytics, Individual Takers & Modal)
+   -------------------------------------------------------------------------- */
+#admin-shell {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+}
+
+#admin-control-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(15, 35, 66, 0.05);
+}
+
+#admin-target-filter,
+#admin-taker-search,
+#admin-status-filter,
+#admin-chat-search {
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#admin-target-filter:focus,
+#admin-taker-search:focus,
+#admin-status-filter:focus,
+#admin-chat-search:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+
+#admin-mode-latest-btn,
+#admin-mode-best-btn {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#admin-export-csv-btn {
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+#admin-export-csv-btn:active {
+  transform: translateY(1px);
+}
+
+#admin-cohort-tbody tr {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+#admin-cohort-tbody tr:hover,
+#admin-board-tbody tr:hover,
+#admin-sub-tbody tr:hover,
+#admin-takers-tbody tr:hover {
+  background-color: #F4F7FC;
+}
+
+#admin-group-chart {
+  max-height: 340px;
+}
+
+#modal-overlay {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+#modal-box {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 45px -12px rgba(9, 23, 45, 0.28);
+}
+
+#modal-body {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+/* 13. Real-Time Chat Box, Unread Badges & Admin Messaging Inbox
+   -------------------------------------------------------------------------- */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background-color: #CBD5E1;
+  border-radius: 9999px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #94A3B8;
+}
+
+#taker-chat-messages,
+#admin-chat-messages {
+  background-color: #F8FAFD;
+  background-image: radial-gradient(rgba(15, 35, 66, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes chatBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#taker-chat-messages > div,
+#admin-chat-messages > div {
+  animation: chatBubbleIn 0.16s ease-out;
+}
+
+#taker-chat-input,
+#admin-chat-input {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#taker-chat-input:focus,
+#admin-chat-input:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+
+#admin-chat-list button {
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+#floating-chat-btn {
+  box-shadow: 0 10px 24px -6px rgba(15, 35, 66, 0.42), 0 0 0 2px rgba(180, 138, 62, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.15s ease;
+}
+
+#floating-chat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -6px rgba(15, 35, 66, 0.52), 0 0 0 2px rgba(212, 178, 106, 0.85);
+}
+
+#floating-chat-btn:active {
+  transform: translateY(0);
+}
+
+#nav-chat-badge,
+#mobile-chat-badge,
+#floating-chat-badge,
+#admin-nav-chat-badge,
+#admin-mobile-chat-badge {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* 14. Taker Profile Editor
+   -------------------------------------------------------------------------- */
+#header-profile-btn {
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+#header-profile-btn:hover {
+  opacity: 0.9;
+}
+
+#profile-avatar-initials {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--slate-blue) 100%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 12px rgba(15, 35, 66, 0.16);
+  letter-spacing: 0.04em;
+}
+
+#profile-edit-form input,
+#profile-edit-form select,
+#profile-edit-form textarea {
+  border-color: var(--border-strong);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#profile-edit-form input:focus,
+#profile-edit-form select:focus,
+#profile-edit-form textarea:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+
+#profile-save-btn {
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+#profile-save-btn:active {
+  transform: translateY(1px);
+}
+
+/* 15. Responsive Adjustments for Admin, Chat & Profile on Mobile/Tablet
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  #floating-chat-btn {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    right: 1rem;
+  }
+
+  #admin-control-bar {
+    gap: 0.75rem;
+  }
+
+  #view-admin-chat .formal-card {
+    min-height: 70vh;
+  }
+
+  #modal-box {
+    width: calc(100vw - 1.5rem);
+    max-height: 88vh;
+  }
+}
+
+@media (max-width: 640px) {
+  #profile-edit-form input,
+  #profile-edit-form select,
+  #profile-edit-form textarea,
+  #taker-chat-input,
+  #admin-chat-input,
+  #admin-taker-search,
+  #admin-chat-search,
+  #admin-target-filter,
+  #admin-status-filter {
+    font-size: 16px !important;
+  }
+}
+
+/* 16. Print Stylesheet (Official Rating Sheet)
    -------------------------------------------------------------------------- */
 @media print {
   @page {
@@ -1601,6 +1847,11 @@ textarea {
   #toast-container,
   #auth-loading-overlay,
   #sync-status-pill,
+  #floating-chat-btn,
+  #admin-control-bar,
+  #admin-mobile-nav,
+  #view-chat,
+  #view-admin-chat,
   .btn {
     display: none !important;
   }

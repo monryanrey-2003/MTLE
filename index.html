@@ -108,7 +108,7 @@
       -webkit-tap-highlight-color: rgba(15, 35, 66, 0.08);
     }
 
-    button, a, input, select {
+    button, a, input, select, textarea {
       touch-action: manipulation;
     }
 
@@ -130,6 +130,11 @@
     }
     .sync-pulse {
       animation: pulseSync 1.4s ease-in-out infinite;
+    }
+
+    .chat-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
     }
 
     @media (max-width: 640px) {
@@ -165,7 +170,7 @@
       </svg>
     </div>
     <p class="font-serif-formal text-base font-bold text-[#0F2342]">MTLE Preparation Portal</p>
-    <p class="text-xs text-slate-500 mt-1">Connecting to cloud sync &amp; verifying examinee session...</p>
+    <p class="text-xs text-slate-500 mt-1">Connecting to cloud sync &amp; verifying session...</p>
   </div>
 
   <!-- Toast Notification -->
@@ -173,20 +178,20 @@
 
   <!-- In-Page Modal Overlay -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4 no-print">
-    <div id="modal-box" class="bg-white border border-slate-300 rounded-lg max-w-lg w-full shadow-2xl overflow-hidden">
-      <div class="bg-[#0F2342] text-white px-6 py-4 flex items-center justify-between">
+    <div id="modal-box" class="bg-white border border-slate-300 rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-[#0F2342] text-white px-6 py-4 flex items-center justify-between shrink-0">
         <h3 id="modal-title" class="font-serif-formal text-base font-bold tracking-wide">Confirmation</h3>
         <button id="modal-close-btn" type="button" class="text-slate-300 hover:text-white p-1" aria-label="Close modal">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="modal-body" class="p-6 text-sm text-slate-700 leading-relaxed"></div>
-      <div id="modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3"></div>
+      <div id="modal-body" class="p-6 text-sm text-slate-700 leading-relaxed overflow-y-auto"></div>
+      <div id="modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0"></div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- AUTHENTICATION GATE (SIGN UP & LOG IN REQUIRED)           -->
+  <!-- AUTHENTICATION GATE (EXAMINEE & ADMIN LOG IN / SIGN UP)   -->
   <!-- ========================================================= -->
   <div id="auth-view" class="min-h-screen flex flex-col">
     <!-- Top Institutional Strip -->
@@ -222,7 +227,7 @@
             Structured Board Assessment &amp; Rating Simulation
           </h2>
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
-            Prepare for the Philippine Medical Technologist Licensure Examination (MTLE) with separated subject assessments, flexible anytime submission, multi-attempt score tracking, and official weighted rating computation under Republic Act No. 5527.
+            Prepare for the Philippine Medical Technologist Licensure Examination (MTLE) with separated subject assessments, flexible anytime submission, multi-attempt score tracking, real-time messaging with portal administrators, and official weighted rating computation under Republic Act No. 5527.
           </p>
 
           <!-- Official Subject Weights Table -->
@@ -294,25 +299,25 @@
           <!-- Tabs -->
           <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
             <button id="tab-login-btn" type="button" class="py-3.5 text-sm font-semibold text-[#0F2342] bg-white border-b-2 border-[#0F2342] transition">
-              Examinee Log In
+              Portal Log In
             </button>
             <button id="tab-signup-btn" type="button" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-[#0F2342] border-b-2 border-transparent transition">
               Create Account
             </button>
           </div>
 
-          <!-- Login Form -->
+          <!-- Login Form (Supports Examinee Email or Admin Username) -->
           <form id="login-form" class="p-6 sm:p-7 space-y-4">
             <div>
-              <h3 class="font-serif-formal text-lg font-bold text-[#0F2342]">Sign In to Your Examinee Portal</h3>
-              <p class="text-xs text-slate-500 mt-1">Access your subject exams, recorded scores, and board rating summary.</p>
+              <h3 class="font-serif-formal text-lg font-bold text-[#0F2342]">Sign In to the Portal</h3>
+              <p class="text-xs text-slate-500 mt-1">Examinees sign in with email; administrators sign in with their admin username.</p>
             </div>
 
             <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded"></div>
 
             <div>
-              <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
-              <input id="login-email" type="email" required autocomplete="email" placeholder="examinee@example.com"
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address or Admin Username</label>
+              <input id="login-email" type="text" required autocomplete="username" placeholder="examinee@example.com or ADMIN"
                 class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
             </div>
 
@@ -366,6 +371,7 @@
                   <option value="March 2027 MTLE">March 2027 MTLE</option>
                   <option value="August 2027 MTLE">August 2027 MTLE</option>
                   <option value="March 2028 MTLE">March 2028 MTLE</option>
+                  <option value="August 2028 MTLE">August 2028 MTLE</option>
                 </select>
               </div>
             </div>
@@ -396,7 +402,7 @@
 
           <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-            <span>Your examinee account and score history sync securely in real time across all your devices via Firebase Cloud.</span>
+            <span>Accounts, exam scores, and messages sync securely in real time across all your devices via Firebase Cloud.</span>
           </div>
         </div>
       </section>
@@ -404,13 +410,13 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MAIN AUTHENTICATED PORTAL                                 -->
+  <!-- MAIN AUTHENTICATED EXAMINEE PORTAL                        -->
   <!-- ========================================================= -->
   <div id="portal-shell" class="hidden min-h-screen flex-col">
     <!-- Formal Top Navigation Bar -->
     <header class="bg-[#0F2342] text-white border-b-2 border-[#B48A3E] sticky top-0 z-30 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6">
-        <div class="h-16 flex items-center justify-between gap-4">
+        <div class="h-16 flex items-center justify-between gap-3">
           <!-- Brand -->
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-full bg-[#1E3A5F] border border-[#B48A3E] flex items-center justify-center shrink-0">
@@ -426,18 +432,27 @@
           </div>
 
           <!-- Desktop Nav -->
-          <nav class="hidden md:flex items-center gap-1 h-16">
-            <button type="button" data-nav="subjects" class="nav-btn active h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+          <nav class="hidden lg:flex items-center gap-1 h-16">
+            <button type="button" data-nav="subjects" class="nav-btn active h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
               <i data-lucide="book-open" class="w-4 h-4"></i>
-              Subject Exams
+              Subjects
             </button>
-            <button type="button" data-nav="summary" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+            <button type="button" data-nav="summary" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
               <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-              MTLE Ratings Summary
+              MTLE Summary
             </button>
-            <button type="button" data-nav="history" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+            <button type="button" data-nav="history" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
               <i data-lucide="history" class="w-4 h-4"></i>
-              Score History
+              History
+            </button>
+            <button type="button" data-nav="chat" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              Messages
+              <span id="nav-chat-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#B48A3E] text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+            </button>
+            <button type="button" data-nav="profile" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="user-cog" class="w-4 h-4"></i>
+              Profile
             </button>
           </nav>
 
@@ -447,22 +462,22 @@
               <span id="sync-status-dot" class="sync-dot bg-emerald-400"></span>
               <span id="sync-status-text">Cloud Synced</span>
             </div>
-            <div class="hidden sm:block text-right">
+            <button id="header-profile-btn" type="button" class="hidden sm:block text-right hover:opacity-85 transition" title="Edit Profile">
               <p id="header-user-name" class="text-xs font-semibold text-white leading-tight"></p>
-              <p id="header-user-id" class="text-[11px] text-slate-300 tabular-nums"></p>
-            </div>
+              <p id="header-user-id" class="text-[11px] text-[#E2C27D] tabular-nums"></p>
+            </button>
             <button id="logout-btn" type="button" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Sign Out</span>
             </button>
-            <button id="mobile-menu-btn" type="button" class="md:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Menu">
+            <button id="mobile-menu-btn" type="button" class="lg:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Menu">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
           </div>
         </div>
 
         <!-- Mobile Nav Dropdown -->
-        <div id="mobile-nav" class="hidden md:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
+        <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
           <div class="px-3 py-2 rounded bg-white/5 flex items-center justify-between gap-2 mb-1">
             <div class="min-w-0">
               <p id="mobile-user-name" class="text-xs font-semibold text-white truncate"></p>
@@ -482,6 +497,13 @@
           <button type="button" data-nav="history" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
             <i data-lucide="history" class="w-4 h-4"></i> Score History
           </button>
+          <button type="button" data-nav="chat" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4"></i> Messages with Admin</span>
+            <span id="mobile-chat-badge" class="hidden px-2 py-0.5 rounded-full bg-[#B48A3E] text-white text-[10px] font-bold tabular-nums">0</span>
+          </button>
+          <button type="button" data-nav="profile" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-4 h-4"></i> My Profile
+          </button>
         </div>
       </div>
     </header>
@@ -499,11 +521,11 @@
             <p id="dash-welcome-meta" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[115px]">
+            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[105px]">
               <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Total Takes</p>
               <p id="dash-total-takes" class="text-lg font-bold text-[#0F2342] tabular-nums">0</p>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[130px]">
+            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[120px]">
               <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Current GWA</p>
               <p id="dash-current-gwa" class="text-lg font-bold text-[#0F2342] tabular-nums">—</p>
             </div>
@@ -682,7 +704,6 @@
 
       <!-- VIEW 4: MTLE SUMMARY & BOARD RATINGS -->
       <section id="view-summary" class="hidden space-y-6">
-        <!-- Header & Mode Toggle -->
         <div class="formal-card p-6 border-t-4 border-t-[#0F2342]">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
             <div>
@@ -701,14 +722,10 @@
             </div>
           </div>
 
-          <!-- Official Determination Banner -->
           <div id="summary-verdict-banner" class="mt-5 p-5 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
-
-          <!-- 3 Statutory RA 5527 Criteria Checklist -->
           <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4" id="summary-criteria-cards"></div>
         </div>
 
-        <!-- 6 Official PRC Board Subjects Table + Chart -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-7 formal-card overflow-hidden">
             <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
@@ -733,7 +750,6 @@
             </div>
           </div>
 
-          <!-- Bar Chart -->
           <div class="lg:col-span-5 formal-card p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Board Subject Rating Profile</h3>
@@ -745,7 +761,6 @@
           </div>
         </div>
 
-        <!-- Individual 10-Subject Breakdown -->
         <div class="formal-card overflow-hidden">
           <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Individual Assessment Breakdown (10 Subjects)</h3>
@@ -811,13 +826,470 @@
         </div>
       </section>
 
+      <!-- VIEW 6: TAKER MESSAGES / CHAT WITH ADMIN -->
+      <section id="view-chat" class="hidden space-y-5">
+        <div class="formal-card overflow-hidden border-t-4 border-t-[#0F2342] flex flex-col h-[calc(100vh-12.5rem)] min-h-[460px] max-h-[760px]">
+          <div class="bg-[#0F2342] text-white px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-[#1E3A5F] border border-[#B48A3E] flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#E2C27D]"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="font-serif-formal text-sm sm:text-base font-bold truncate">Portal Administrator</h2>
+                <p class="text-[11px] text-slate-300 truncate">Direct real-time messaging for exam inquiries &amp; review guidance</p>
+              </div>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-emerald-300 font-medium shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Chat
+            </span>
+          </div>
+
+          <div id="taker-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#F8FAFD] chat-scroll">
+            <div class="text-center text-xs text-slate-400 py-8">Loading messages...</div>
+          </div>
+
+          <form id="taker-chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 shrink-0">
+            <input id="taker-chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type your message to the administrator..."
+              class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+            <button id="taker-chat-send-btn" type="submit" class="min-h-[42px] px-4 sm:px-5 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Send</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TAKER PROFILE (EDIT INFORMATION) -->
+      <section id="view-profile" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Profile Summary Card -->
+          <div class="lg:col-span-4 formal-card overflow-hidden">
+            <div class="gold-rule"></div>
+            <div class="p-6 text-center border-b border-slate-200 bg-slate-50/70">
+              <div id="profile-avatar-initials" class="w-16 h-16 mx-auto rounded-full bg-[#0F2342] border-2 border-[#B48A3E] text-[#E2C27D] font-serif-formal text-xl font-bold flex items-center justify-center shadow-sm">
+                MT
+              </div>
+              <h2 id="profile-card-name" class="font-serif-formal text-lg font-bold text-[#0F2342] mt-3"></h2>
+              <p id="profile-card-id" class="text-xs font-semibold text-[#B48A3E] tabular-nums mt-0.5"></p>
+              <p id="profile-card-email" class="text-xs text-slate-500 mt-1 break-all"></p>
+              <span id="profile-card-target" class="inline-block mt-3 px-3 py-1 rounded-full bg-[#EEF3FA] border border-[#D4DFEE] text-[#0F2342] text-xs font-semibold"></span>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">School / Review Center</span>
+                <span id="profile-card-school" class="font-semibold text-slate-800 text-right"></span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">Contact Number</span>
+                <span id="profile-card-phone" class="font-semibold text-slate-800 text-right"></span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">Total Exam Takes</span>
+                <span id="profile-card-takes" class="font-bold text-[#0F2342] tabular-nums">0</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-500">Current GWA</span>
+                <span id="profile-card-gwa" class="font-bold text-[#0F2342] tabular-nums">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Edit Profile Form -->
+          <div class="lg:col-span-8 formal-card overflow-hidden">
+            <div class="bg-[#0F2342] text-white px-6 py-4">
+              <p class="text-[10px] uppercase tracking-widest text-[#E2C27D] font-semibold">Examinee Information</p>
+              <h3 class="font-serif-formal text-base sm:text-lg font-bold mt-0.5">Edit Profile Details</h3>
+            </div>
+
+            <form id="profile-edit-form" class="p-6 space-y-4">
+              <div id="profile-status-msg" class="hidden text-xs px-3.5 py-2.5 rounded border"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                  <input id="prof-name" type="text" required
+                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+                <div>
+                  <label for="prof-target" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Target MTLE Exam</label>
+                  <select id="prof-target" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                    <option value="March 2026 MTLE">March 2026 MTLE</option>
+                    <option value="August 2026 MTLE">August 2026 MTLE</option>
+                    <option value="March 2027 MTLE">March 2027 MTLE</option>
+                    <option value="August 2027 MTLE">August 2027 MTLE</option>
+                    <option value="March 2028 MTLE">March 2028 MTLE</option>
+                    <option value="August 2028 MTLE">August 2028 MTLE</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-school" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">School / Review Center</label>
+                  <input id="prof-school" type="text" placeholder="e.g., University / Review Center"
+                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+                <div>
+                  <label for="prof-phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Contact Number (Optional)</label>
+                  <input id="prof-phone" type="tel" placeholder="e.g., 09XX-XXX-XXXX"
+                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+              </div>
+
+              <div>
+                <label for="prof-bio" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Review Goal / Personal Notes (Optional)</label>
+                <textarea id="prof-bio" rows="3" maxlength="300" placeholder="e.g., Target GWA 85%+, focusing on Clinical Chemistry & Hematology"
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Examinee ID (Assigned)</label>
+                  <input id="prof-examinee-id" type="text" disabled class="w-full px-3.5 py-2 text-sm bg-slate-100 border border-slate-200 rounded-md text-slate-600 tabular-nums">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Registered Email</label>
+                  <input id="prof-email" type="email" disabled class="w-full px-3.5 py-2 text-sm bg-slate-100 border border-slate-200 rounded-md text-slate-600">
+                </div>
+              </div>
+
+              <div class="pt-3 flex items-center justify-end gap-3">
+                <button id="profile-save-btn" type="submit" class="min-h-[44px] px-5 py-2.5 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span id="profile-save-label">Save Profile Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
     </main>
+
+    <!-- Floating Quick-Chat Button for Takers -->
+    <button id="floating-chat-btn" type="button" aria-label="Message Administrator"
+      class="fixed bottom-5 right-5 z-30 w-13 h-13 px-4 py-3 rounded-full bg-[#0F2342] hover:bg-[#1E3A5F] text-white border-2 border-[#B48A3E] shadow-xl flex items-center gap-2 transition no-print">
+      <i data-lucide="message-circle" class="w-5 h-5 text-[#E2C27D]"></i>
+      <span class="text-xs font-semibold hidden sm:inline">Chat Admin</span>
+      <span id="floating-chat-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+    </button>
 
     <!-- Formal Footer -->
     <footer class="bg-white border-t border-slate-200 mt-auto py-4 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
         <p>MTLE Licensure Examination Preparation Portal • Aligned with RA 5527 &amp; PRC Board of Medical Technology</p>
         <p class="tabular-nums">10 Subjects • 1,100 Verified Assessment Items</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ADMINISTRATOR PORTAL SHELL                                -->
+  <!-- ========================================================= -->
+  <div id="admin-shell" class="hidden min-h-screen flex-col">
+    <header class="bg-[#09172D] text-white border-b-2 border-[#B48A3E] sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#B48A3E] border border-[#E2C27D] flex items-center justify-center shrink-0">
+              <i data-lucide="shield" class="w-5 h-5 text-[#09172D]"></i>
+            </div>
+            <div class="truncate">
+              <p class="text-[10px] uppercase tracking-[0.18em] text-[#E2C27D] font-bold leading-none">Administration Console</p>
+              <h1 class="font-serif-formal text-sm sm:text-base font-bold truncate mt-0.5">MTLE Portal Records &amp; Monitoring</h1>
+            </div>
+          </div>
+
+          <!-- Admin Desktop Nav -->
+          <nav class="hidden md:flex items-center gap-1 h-16">
+            <button type="button" data-admin-nav="admin-group" class="nav-btn active h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              Group Analytics
+            </button>
+            <button type="button" data-admin-nav="admin-takers" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+              Individual Takers
+            </button>
+            <button type="button" data-admin-nav="admin-chat" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+              <i data-lucide="messages-square" class="w-4 h-4"></i>
+              Messages
+              <span id="admin-nav-chat-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200">
+              <span id="admin-sync-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="admin-sync-text">Live Sync</span>
+            </div>
+            <span class="hidden sm:inline-block px-2.5 py-1 rounded bg-[#B48A3E]/20 border border-[#B48A3E]/60 text-[#E2C27D] text-xs font-bold tracking-wider">ADMIN</span>
+            <button id="admin-logout-btn" type="button" class="min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Sign Out</span>
+            </button>
+            <button id="admin-mobile-menu-btn" type="button" class="md:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Admin Menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Mobile Nav -->
+        <div id="admin-mobile-nav" class="hidden md:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
+          <button type="button" data-admin-nav="admin-group" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-white bg-white/10 flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4"></i> Group Analytics
+          </button>
+          <button type="button" data-admin-nav="admin-takers" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Individual Takers
+          </button>
+          <button type="button" data-admin-nav="admin-chat" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2"><i data-lucide="messages-square" class="w-4 h-4"></i> Messages</span>
+            <span id="admin-mobile-chat-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+      <!-- Global Admin Cohort Control Bar (Shown on Group & Individual Views) -->
+      <div id="admin-control-bar" class="formal-card p-4 sm:p-5 border-l-4 border-l-[#B48A3E] flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-[#B48A3E] font-bold">Target MTLE Cohort Filter</p>
+          <h2 class="font-serif-formal text-lg font-bold text-[#0F2342]">Examinee Performance Monitoring</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="admin-target-filter" class="px-3 py-2 text-xs sm:text-sm font-semibold border border-slate-300 rounded-md bg-white text-[#0F2342] focus:outline-none focus:border-[#0F2342]">
+            <option value="all">All Target MTLE Batches</option>
+          </select>
+          <div class="inline-flex rounded-md border border-slate-300 bg-slate-50 p-0.5">
+            <button type="button" id="admin-mode-latest-btn" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#0F2342] text-white">Latest Take</button>
+            <button type="button" id="admin-mode-best-btn" class="px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Best Take</button>
+          </div>
+          <button id="admin-export-csv-btn" type="button" class="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-md flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- ADMIN VIEW 1: GROUP / COHORT ANALYTICS -->
+      <section id="view-admin-group" class="space-y-6">
+        <!-- 5 Cohort KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="formal-card p-4 border-t-2 border-t-[#0F2342]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Registered Takers</p>
+            <p id="adm-kpi-takers" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">0</p>
+            <p id="adm-kpi-cohort-label" class="text-[11px] text-slate-500 truncate mt-0.5">All Batches</p>
+          </div>
+          <div class="formal-card p-4 border-t-2 border-t-[#1E3A5F]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Active Takers</p>
+            <p id="adm-kpi-active" class="text-2xl font-bold text-[#1E3A5F] tabular-nums mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">With ≥ 1 exam take</p>
+          </div>
+          <div class="formal-card p-4 border-t-2 border-t-[#B48A3E]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Total Exam Takes</p>
+            <p id="adm-kpi-takes" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Submitted attempts</p>
+          </div>
+          <div class="formal-card p-4 border-t-2 border-t-emerald-600">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Group Avg GWA</p>
+            <p id="adm-kpi-gwa" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">—</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Across active takers</p>
+          </div>
+          <div class="formal-card p-4 border-t-2 border-t-emerald-700 col-span-2 sm:col-span-1">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Group Pass Rate</p>
+            <p id="adm-kpi-passrate" class="text-2xl font-bold text-emerald-700 tabular-nums mt-1">—</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">GWA ≥ 75.00%</p>
+          </div>
+        </div>
+
+        <!-- Target MTLE Batch Comparison Table -->
+        <div class="formal-card overflow-hidden">
+          <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider">Cohort Summary by Target MTLE Exam Date</h3>
+            <span class="text-[11px] text-[#E2C27D]">Click any batch to filter</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Target MTLE Batch</th>
+                  <th class="py-3 px-3 text-center">Takers</th>
+                  <th class="py-3 px-3 text-center">Active</th>
+                  <th class="py-3 px-3 text-center">Total Takes</th>
+                  <th class="py-3 px-3 text-right">Group Avg GWA</th>
+                  <th class="py-3 px-3 text-center">On Track / Passed (≥75%)</th>
+                  <th class="py-3 px-3 text-center">MLT Range (70–74.9%)</th>
+                  <th class="py-3 px-3 text-center">Below 70%</th>
+                </tr>
+              </thead>
+              <tbody id="admin-cohort-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Group 6 Board Subjects Table + Bar Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 formal-card overflow-hidden">
+            <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider">Group Performance Across 6 PRC Board Subjects</h3>
+              <span class="text-[11px] text-[#E2C27D]">Passing: 75.00%</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                    <th class="py-3 px-4">Board Subject</th>
+                    <th class="py-3 px-3 text-right">Weight</th>
+                    <th class="py-3 px-3 text-center">Takers</th>
+                    <th class="py-3 px-3 text-right">Group Avg</th>
+                    <th class="py-3 px-3 text-right">Pass Rate</th>
+                    <th class="py-3 px-3 text-center">&lt;50% Floor</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-board-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 formal-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Cohort Board Rating Profile</h3>
+              <span class="text-[11px] text-slate-500">Dashed: 75% Pass / 50% Floor</span>
+            </div>
+            <div class="relative h-72">
+              <canvas id="admin-group-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 10-Subject Breakdown -->
+        <div class="formal-card overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Group Performance by Individual Subject (10 Assessments)</h3>
+            <span class="text-[11px] text-slate-500">Aggregated across selected Target MTLE cohort</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-4">Subject</th>
+                  <th class="py-2.5 px-3 text-center">Unique Takers</th>
+                  <th class="py-2.5 px-3 text-center">Total Takes</th>
+                  <th class="py-2.5 px-3 text-right">Group Mean</th>
+                  <th class="py-2.5 px-3 text-right">Highest</th>
+                  <th class="py-2.5 px-3 text-right">Lowest</th>
+                  <th class="py-2.5 px-3 text-right">Pass Rate (≥75%)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-sub-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW 2: INDIVIDUAL TAKER RECORDS -->
+      <section id="view-admin-takers" class="hidden space-y-5">
+        <div class="formal-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="admin-taker-search" type="text" placeholder="Search examinee by name, ID, email, or school..."
+              class="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0F2342]">
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="admin-status-filter" class="text-xs font-semibold text-slate-600">Status:</label>
+            <select id="admin-status-filter" class="px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0F2342]">
+              <option value="all">All Statuses</option>
+              <option value="PASSED">Passed (Official)</option>
+              <option value="PRELIMINARY">Preliminary (In Progress)</option>
+              <option value="MLT">MLT Eligible</option>
+              <option value="FAILED">Failed</option>
+              <option value="INCOMPLETE">No Takes Yet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-[#0F2342] text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Examinee</th>
+                  <th class="py-3 px-3">School / Review Center</th>
+                  <th class="py-3 px-3">Target MTLE</th>
+                  <th class="py-3 px-3 text-center">Takes</th>
+                  <th class="py-3 px-3 text-center">Subjects</th>
+                  <th class="py-3 px-3 text-right">GWA</th>
+                  <th class="py-3 px-3 text-center">Status</th>
+                  <th class="py-3 px-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-takers-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="admin-takers-empty" class="hidden p-10 text-center text-slate-500 text-sm">
+            No examinees match your current filter.
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN VIEW 3: ADMIN MESSAGES / CHAT -->
+      <section id="view-admin-chat" class="hidden">
+        <div class="formal-card overflow-hidden border-t-4 border-t-[#0F2342] grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-11.5rem)] min-h-[500px] max-h-[780px]">
+          <!-- Left Taker Conversations List -->
+          <aside id="admin-chat-sidebar" class="lg:col-span-4 border-r border-slate-200 flex flex-col bg-white overflow-hidden">
+            <div class="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Examinee Conversations</h3>
+                <span id="admin-chat-count" class="text-[11px] text-slate-500 tabular-nums">0 takers</span>
+              </div>
+              <input id="admin-chat-search" type="text" placeholder="Search taker or target MTLE..."
+                class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0F2342]">
+            </div>
+            <div id="admin-chat-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 chat-scroll"></div>
+          </aside>
+
+          <!-- Right Active Conversation Pane -->
+          <div id="admin-chat-main" class="hidden lg:flex lg:col-span-8 flex-col bg-[#F8FAFD] overflow-hidden">
+            <div id="admin-chat-header" class="bg-[#0F2342] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button id="admin-chat-back-btn" type="button" class="lg:hidden p-1.5 text-slate-200 hover:text-white rounded border border-slate-600">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div class="min-w-0">
+                  <p id="admin-chat-peer-name" class="font-serif-formal text-sm sm:text-base font-bold truncate">Select an examinee</p>
+                  <p id="admin-chat-peer-meta" class="text-[11px] text-slate-300 truncate">Choose a taker from the list to view or send messages</p>
+                </div>
+              </div>
+              <button id="admin-chat-view-record-btn" type="button" class="hidden px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold rounded transition shrink-0">
+                View Record
+              </button>
+            </div>
+
+            <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 chat-scroll">
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 text-xs p-6">
+                <i data-lucide="message-square" class="w-8 h-8 mb-2 opacity-50"></i>
+                <p>Select an examinee from the left panel to start messaging.</p>
+              </div>
+            </div>
+
+            <form id="admin-chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 shrink-0">
+              <input id="admin-chat-input" type="text" disabled autocomplete="off" maxlength="1000" placeholder="Select an examinee to reply..."
+                class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-md disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              <button id="admin-chat-send-btn" type="submit" disabled class="min-h-[42px] px-4 sm:px-5 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>MTLE Preparation Portal — Administrator Console</p>
+        <p class="tabular-nums">Real-Time Cloud Sync Enabled</p>
       </div>
     </footer>
   </div>
@@ -847,7 +1319,8 @@
       query,
       orderBy,
       onSnapshot,
-      serverTimestamp
+      serverTimestamp,
+      increment
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -865,6 +1338,15 @@
     const auth = getAuth(firebaseApp);
     const db = getFirestore(firebaseApp);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // Admin Portal Credentials Mapping (Username: ADMIN -> dedicated Firebase Auth identity)
+    const ADMIN_USERNAME = 'ADMIN';
+    const ADMIN_AUTH_EMAIL = 'admin@mtle-portal.local';
+    const ADMIN_DEFAULT_PASS = 'ADMIN01';
+
+    function isAdminFirebaseUser(firebaseUser) {
+      return Boolean(firebaseUser && (firebaseUser.email || '').toLowerCase() === ADMIN_AUTH_EMAIL);
+    }
 
     const BOARD_CLUSTER_MAP = {
       cc: 'clinical_chemistry',
@@ -895,7 +1377,7 @@
     // UTILITIES & CLOUD SYNC HELPERS
     // =========================================================================
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -922,11 +1404,33 @@
       });
     }
 
+    function formatShortTime(ts) {
+      if (!ts) return '';
+      let d;
+      if (typeof ts.toDate === 'function') d = ts.toDate();
+      else d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      return sameDay
+        ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'MT').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'MT';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     function setSyncStatus(status, label) {
       const dot = document.getElementById('sync-status-dot');
       const text = document.getElementById('sync-status-text');
       const mDot = document.getElementById('mobile-sync-dot');
       const mText = document.getElementById('mobile-sync-text');
+      const aDot = document.getElementById('admin-sync-dot');
+      const aText = document.getElementById('admin-sync-text');
       const colorMap = {
         synced: 'bg-emerald-400',
         syncing: 'bg-amber-400 sync-pulse',
@@ -938,6 +1442,8 @@
       if (text) text.textContent = label || 'Cloud Synced';
       if (mDot) mDot.className = dotCls;
       if (mText) mText.textContent = status === 'synced' ? 'Synced' : (label || 'Syncing');
+      if (aDot) aDot.className = dotCls;
+      if (aText) aText.textContent = status === 'synced' ? 'Live Sync' : (label || 'Syncing');
     }
 
     function friendlyFirebaseError(err) {
@@ -946,11 +1452,11 @@
         case 'auth/invalid-credential':
         case 'auth/wrong-password':
         case 'auth/user-not-found':
-          return 'Invalid email address or password. If you are new, please create an examinee account.';
+          return 'Invalid credentials. Please check your email/username and password.';
         case 'auth/email-already-in-use':
           return 'An examinee account with this email already exists. Please log in instead.';
         case 'auth/invalid-email':
-          return 'Please enter a valid email address.';
+          return 'Please enter a valid email address (or ADMIN for administrator login).';
         case 'auth/weak-password':
           return 'Password must be at least 6 characters long.';
         case 'auth/too-many-requests':
@@ -960,7 +1466,7 @@
         case 'auth/unauthorized-domain':
           return 'This website domain is not yet authorized in Firebase. Add your Vercel domain in Firebase Console -> Authentication -> Settings -> Authorized domains.';
         case 'permission-denied':
-          return 'Cloud sync blocked by Firestore Rules. Publish firestore_rules.txt in Firebase Console -> Firestore Database -> Rules.';
+          return 'Cloud sync blocked by Firestore Rules. Publish the updated firestore_rules.txt in Firebase Console -> Firestore Database -> Rules.';
         default:
           return (err && err.message) ? err.message.replace(/^Firebase:\s*/i, '') : 'An unexpected error occurred. Please try again.';
       }
@@ -976,7 +1482,7 @@
         submittedIso = data.submittedAt;
       }
 
-      const totalItems = Number(data.totalItems ?? meta.totalItems ?? 100);
+      const totalItems = Number(data.totalItems ?? meta.expected ?? 100);
       const correct = Number(data.correct ?? data.correctCount ?? 0);
       const answeredItems = Number(data.answeredItems ?? data.answeredCount ?? 0);
       const incorrect = Number(data.incorrect ?? Math.max(0, answeredItems - correct));
@@ -1010,20 +1516,45 @@
     // APPLICATION STATE
     // =========================================================================
     const state = {
+      isAdmin: false,
       user: null,
       attempts: [],
       view: 'subjects',
       dayFilter: 'all',
       summaryMode: 'latest', // 'latest' | 'best'
       historyFilter: 'all',
-      activeExam: null,      // { subjectId, questions, answers, flagged, currentIdx, timed, durationSec, remainingSec, elapsedSec, timerId }
-      activeReview: null,    // attempt object
+      activeExam: null,
+      activeReview: null,
       reviewFilter: 'all',
-      chartInstance: null
+      chartInstance: null,
+      // Taker Chat State
+      takerMessages: [],
+      takerUnread: 0,
+      // Admin State
+      adminView: 'admin-group',
+      adminTargetFilter: 'all',
+      adminMode: 'latest',
+      adminSearch: '',
+      adminStatusFilter: 'all',
+      adminTakers: {},        // uid -> profile object
+      adminAttemptsByUid: {}, // uid -> attempts[]
+      adminChatsMeta: {},     // uid -> chat meta doc
+      adminActiveChatUid: null,
+      adminActiveChatMessages: [],
+      adminChatSearch: '',
+      adminChartInstance: null
     };
 
     let unsubProfile = null;
     let unsubAttempts = null;
+    let unsubTakerChatMeta = null;
+    let unsubTakerChatMsgs = null;
+
+    let unsubAdminUsers = null;
+    let unsubAdminChats = null;
+    let unsubAdminActiveMsgs = null;
+    const unsubAdminUserAttempts = new Map();
+
     let pendingSignupProfile = null;
     let initialAttemptsLoaded = false;
     let lastKnownAttemptIds = new Set();
@@ -1031,6 +1562,13 @@
     function stopCloudListeners() {
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
       if (unsubAttempts) { unsubAttempts(); unsubAttempts = null; }
+      if (unsubTakerChatMeta) { unsubTakerChatMeta(); unsubTakerChatMeta = null; }
+      if (unsubTakerChatMsgs) { unsubTakerChatMsgs(); unsubTakerChatMsgs = null; }
+      if (unsubAdminUsers) { unsubAdminUsers(); unsubAdminUsers = null; }
+      if (unsubAdminChats) { unsubAdminChats(); unsubAdminChats = null; }
+      if (unsubAdminActiveMsgs) { unsubAdminActiveMsgs(); unsubAdminActiveMsgs = null; }
+      unsubAdminUserAttempts.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubAdminUserAttempts.clear();
       initialAttemptsLoaded = false;
       lastKnownAttemptIds = new Set();
     }
@@ -1055,7 +1593,9 @@
       }, 3600);
     }
 
-    function openModal(title, bodyHtml, actions) {
+    function openModal(title, bodyHtml, actions, maxWidthClass = 'max-w-lg') {
+      const box = document.getElementById('modal-box');
+      box.className = `bg-white border border-slate-300 rounded-lg ${maxWidthClass} w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden`;
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       const actionsEl = document.getElementById('modal-actions');
@@ -1066,7 +1606,7 @@
         btn.className = act.className || 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50';
         btn.textContent = act.label;
         btn.addEventListener('click', () => {
-          closeModal();
+          if (!act.keepOpen) closeModal();
           if (act.onClick) act.onClick();
         });
         actionsEl.appendChild(btn);
@@ -1145,6 +1685,11 @@
         errEl.classList.remove('hidden');
         return;
       }
+      if (email === ADMIN_AUTH_EMAIL) {
+        errEl.textContent = 'This email is reserved for portal administration.';
+        errEl.classList.remove('hidden');
+        return;
+      }
       if (password.length < 6) {
         errEl.textContent = 'Password must be at least 6 characters long.';
         errEl.classList.remove('hidden');
@@ -1165,6 +1710,9 @@
         name,
         school: school || 'Independent Reviewee',
         target,
+        phone: '',
+        bio: '',
+        role: 'taker',
         examineeId
       };
 
@@ -1177,6 +1725,9 @@
           name,
           school: school || 'Independent Reviewee',
           target,
+          phone: '',
+          bio: '',
+          role: 'taker',
           examineeId,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
@@ -1201,24 +1752,52 @@
       const label = document.getElementById('login-submit-label');
       errEl.classList.add('hidden');
 
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const rawIdentifier = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
 
-      if (!email || !password) {
-        errEl.textContent = 'Please enter your email address and password.';
+      if (!rawIdentifier || !password) {
+        errEl.textContent = 'Please enter your email/username and password.';
         errEl.classList.remove('hidden');
         return;
       }
 
+      const isAdminAttempt = rawIdentifier.toUpperCase() === ADMIN_USERNAME || rawIdentifier.toLowerCase() === ADMIN_AUTH_EMAIL;
+      const loginEmail = isAdminAttempt ? ADMIN_AUTH_EMAIL : rawIdentifier.toLowerCase();
+
       btn.disabled = true;
-      label.textContent = 'Signing In...';
+      label.textContent = isAdminAttempt ? 'Signing In as Admin...' : 'Signing In...';
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, loginEmail, password);
         document.getElementById('login-form').reset();
       } catch (err) {
-        errEl.textContent = friendlyFirebaseError(err);
-        errEl.classList.remove('hidden');
+        // Auto-provision Admin account on first-time login with ADMIN / ADMIN01
+        const canProvisionAdmin = isAdminAttempt &&
+          password === ADMIN_DEFAULT_PASS &&
+          (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential');
+
+        if (canProvisionAdmin) {
+          try {
+            const cred = await createUserWithEmailAndPassword(auth, ADMIN_AUTH_EMAIL, ADMIN_DEFAULT_PASS);
+            await updateProfile(cred.user, { displayName: 'Portal Administrator' }).catch(() => {});
+            await setDoc(doc(db, 'users', cred.user.uid), {
+              uid: cred.user.uid,
+              email: ADMIN_AUTH_EMAIL,
+              name: 'Portal Administrator',
+              role: 'admin',
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+            document.getElementById('login-form').reset();
+            showToast('Admin Console initialized & signed in.', 'success');
+          } catch (createErr) {
+            errEl.textContent = friendlyFirebaseError(createErr);
+            errEl.classList.remove('hidden');
+          }
+        } else {
+          errEl.textContent = friendlyFirebaseError(err);
+          errEl.classList.remove('hidden');
+        }
       } finally {
         btn.disabled = false;
         label.textContent = 'Log In to Portal';
@@ -1226,8 +1805,11 @@
     }
 
     function enterPortal(user) {
+      state.isAdmin = false;
       state.user = user;
       document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('admin-shell').classList.add('hidden');
+      document.getElementById('admin-shell').classList.remove('flex');
       const shell = document.getElementById('portal-shell');
       shell.classList.remove('hidden');
       shell.classList.add('flex');
@@ -1238,9 +1820,35 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function enterAdminPortal(firebaseUser) {
+      state.isAdmin = true;
+      state.user = {
+        uid: firebaseUser.uid,
+        email: ADMIN_AUTH_EMAIL,
+        name: 'Portal Administrator',
+        role: 'admin'
+      };
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('portal-shell').classList.add('hidden');
+      document.getElementById('portal-shell').classList.remove('flex');
+      const adminShell = document.getElementById('admin-shell');
+      adminShell.classList.remove('hidden');
+      adminShell.classList.add('flex');
+
+      navigateAdminTo('admin-group');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function startCloudSync(firebaseUser) {
       stopCloudListeners();
       setSyncStatus('syncing', 'Syncing...');
+
+      if (isAdminFirebaseUser(firebaseUser)) {
+        enterAdminPortal(firebaseUser);
+        hideAuthLoading();
+        startAdminCloudListeners();
+        return;
+      }
 
       const uid = firebaseUser.uid;
       const fallbackProfile = pendingSignupProfile || {
@@ -1248,7 +1856,10 @@
         email: firebaseUser.email || '',
         name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Examinee'),
         school: 'Independent Reviewee',
-        target: 'March 2026 MTLE',
+        target: 'March 2027 MTLE',
+        phone: '',
+        bio: '',
+        role: 'taker',
         examineeId: 'MTLE-' + uid.slice(0, 6).toUpperCase()
       };
       pendingSignupProfile = null;
@@ -1266,14 +1877,17 @@
             email: d.email || fallbackProfile.email,
             name: d.name || fallbackProfile.name,
             school: d.school || 'Independent Reviewee',
-            target: d.target || 'March 2026 MTLE',
+            target: d.target || 'March 2027 MTLE',
+            phone: d.phone || '',
+            bio: d.bio || '',
+            role: d.role || 'taker',
             examineeId: d.examineeId || fallbackProfile.examineeId
           };
           updateUserHeaderUI(state.user);
           if (state.view === 'subjects') renderSubjectsDashboard();
           if (state.view === 'summary') renderSummaryView();
+          if (state.view === 'profile') renderProfileView();
         } else {
-          // Auto-create profile document if account existed without one
           try {
             await setDoc(userDocRef, {
               uid,
@@ -1281,6 +1895,9 @@
               name: fallbackProfile.name,
               school: fallbackProfile.school,
               target: fallbackProfile.target,
+              phone: '',
+              bio: '',
+              role: 'taker',
               examineeId: fallbackProfile.examineeId,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp()
@@ -1326,10 +1943,10 @@
           setSyncStatus('synced', 'Cloud Synced');
         }
 
-        // Refresh active non-exam views without interrupting an exam in progress
         if (state.view === 'subjects') renderSubjectsDashboard();
         else if (state.view === 'summary') renderSummaryView();
         else if (state.view === 'history') renderHistoryView();
+        else if (state.view === 'profile') renderProfileView();
 
         if (hasRemoteAddition) {
           showToast('New exam score synced from another device.', 'info');
@@ -1338,6 +1955,9 @@
         setSyncStatus('error', 'Sync Error');
         showToast(friendlyFirebaseError(err), 'warn');
       });
+
+      // 3. Real-time Taker <-> Admin Chat Listeners
+      startTakerChatListeners(uid);
     }
 
     function handleLogout() {
@@ -1345,8 +1965,17 @@
         stopExamTimer();
         stopCloudListeners();
         state.activeExam = null;
+        state.isAdmin = false;
         state.user = null;
         state.attempts = [];
+        state.takerMessages = [];
+        state.takerUnread = 0;
+        state.adminTakers = {};
+        state.adminAttemptsByUid = {};
+        state.adminChatsMeta = {};
+        state.adminActiveChatUid = null;
+        state.adminActiveChatMessages = [];
+
         try {
           await signOut(auth);
         } catch (err) {
@@ -1354,6 +1983,8 @@
         }
         document.getElementById('portal-shell').classList.add('hidden');
         document.getElementById('portal-shell').classList.remove('flex');
+        document.getElementById('admin-shell').classList.add('hidden');
+        document.getElementById('admin-shell').classList.remove('flex');
         document.getElementById('auth-view').classList.remove('hidden');
         switchAuthTab('login');
         showToast('You have signed out of the portal.', 'info');
@@ -1374,7 +2005,7 @@
     }
 
     // =========================================================================
-    // NAVIGATION
+    // TAKER NAVIGATION
     // =========================================================================
     function navigateTo(viewName) {
       const proceed = () => {
@@ -1383,8 +2014,9 @@
           state.activeExam = null;
         }
         state.view = viewName;
-        ['subjects', 'exam', 'review', 'summary', 'history'].forEach(v => {
-          document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+        ['subjects', 'exam', 'review', 'summary', 'history', 'chat', 'profile'].forEach(v => {
+          const el = document.getElementById('view-' + v);
+          if (el) el.classList.toggle('hidden', v !== viewName);
         });
 
         document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -1393,10 +2025,21 @@
         });
         document.getElementById('mobile-nav').classList.add('hidden');
 
+        // Hide floating chat button during active exam or while already in chat
+        const floatBtn = document.getElementById('floating-chat-btn');
+        if (floatBtn) {
+          floatBtn.classList.toggle('hidden', viewName === 'exam' || viewName === 'chat');
+        }
+
         if (viewName === 'subjects') renderSubjectsDashboard();
         if (viewName === 'summary') renderSummaryView();
         if (viewName === 'history') renderHistoryView();
         if (viewName === 'review') renderReviewView();
+        if (viewName === 'profile') renderProfileView();
+        if (viewName === 'chat') {
+          renderTakerChat();
+          markTakerChatRead();
+        }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (window.lucide) lucide.createIcons();
@@ -1418,17 +2061,12 @@
     }
 
     // =========================================================================
-    // RATINGS & MTLE RA 5527 COMPUTATION ENGINE
+    // RATINGS & MTLE RA 5527 COMPUTATION ENGINE (REUSABLE FOR TAKER & ADMIN)
     // =========================================================================
-    function getSubjectAttempts(subjectId) {
-      return state.attempts.filter(a => a.subjectId === subjectId);
-    }
-
-    function computeMTLERatings(mode = 'latest') {
-      // Compute per-subject metric (latest or best)
+    function computeMTLERatingsForList(attemptsList, mode = 'latest') {
       const subStats = {};
       SUBJECT_ORDER.forEach(sid => {
-        const list = getSubjectAttempts(sid);
+        const list = attemptsList.filter(a => a.subjectId === sid);
         if (list.length === 0) {
           subStats[sid] = { taken: false, count: 0, latest: null, best: null, avg: null, selected: null };
         } else {
@@ -1446,7 +2084,6 @@
         }
       });
 
-      // Compute 6 Official PRC Board Group ratings
       let totalWeightedSum = 0;
       let completedWeight = 0;
       let failedWeight = 0;
@@ -1468,7 +2105,6 @@
             status: 'Not Yet Taken'
           };
         }
-        // Average of taken sub-exams in this board group (when both taken, equal 50/50 split of the 20% board group)
         const rating = takenSubs.reduce((sum, sid) => sum + subStats[sid].selected, 0) / takenSubs.length;
         const weightedPoints = (rating * grp.weight) / 100;
         totalWeightedSum += weightedPoints;
@@ -1498,9 +2134,10 @@
         };
       });
 
-      const overallGWA = totalWeightedSum; // out of 100% (treats untaken as 0 if evaluating official full board)
+      const overallGWA = totalWeightedSum;
       const projectedGWA = completedWeight > 0 ? (totalWeightedSum / completedWeight) * 100 : null;
       const gwaToEvaluate = allGroupsComplete ? overallGWA : (projectedGWA ?? 0);
+      const subjectsTakenCount = SUBJECT_ORDER.filter(sid => subStats[sid].taken).length;
 
       const passGWA = completedWeight > 0 && gwaToEvaluate >= 75.0;
       const passMajorFloor = !anyMajorBelow50;
@@ -1542,7 +2179,9 @@
         boardResults,
         overallGWA,
         projectedGWA,
+        effectiveGWA: completedWeight > 0 ? (allGroupsComplete ? overallGWA : projectedGWA) : null,
         completedWeight,
+        subjectsTakenCount,
         failedWeight,
         allGroupsComplete,
         passGWA,
@@ -1555,11 +2194,20 @@
       };
     }
 
+    function getSubjectAttempts(subjectId) {
+      return state.attempts.filter(a => a.subjectId === subjectId);
+    }
+
+    function computeMTLERatings(mode = 'latest') {
+      return computeMTLERatingsForList(state.attempts, mode);
+    }
+
     // =========================================================================
     // VIEW 1: SUBJECTS DASHBOARD
     // =========================================================================
     function renderSubjectsDashboard() {
       const u = state.user;
+      if (!u) return;
       document.getElementById('dash-welcome-name').textContent = u.name;
       document.getElementById('dash-welcome-meta').textContent = `${u.examineeId}  •  ${u.school}  •  Target: ${u.target}`;
       document.getElementById('dash-total-takes').textContent = String(state.attempts.length);
@@ -1570,7 +2218,7 @@
         gwaEl.textContent = '—';
         gwaEl.className = 'text-lg font-bold text-slate-400 tabular-nums';
       } else {
-        const val = calc.allGroupsComplete ? calc.overallGWA : calc.projectedGWA;
+        const val = calc.effectiveGWA;
         gwaEl.textContent = val.toFixed(2) + '%';
         gwaEl.className = `text-lg font-bold tabular-nums ${val >= 75 ? 'text-emerald-700' : val >= 70 ? 'text-amber-700' : 'text-red-700'}`;
       }
@@ -1643,7 +2291,6 @@
         grid.appendChild(card);
       });
 
-      // Attach listeners
       grid.querySelectorAll('[data-start-exam]').forEach(btn => {
         btn.addEventListener('click', () => openExamSetupModal(btn.dataset.startExam));
       });
@@ -1718,13 +2365,13 @@
         }
       }
 
-      const durationSec = 2 * 60 * 60; // 2 hours official PRC per-subject duration
+      const durationSec = 2 * 60 * 60;
       state.activeExam = {
         subjectId,
         meta: obj.meta,
         questions,
-        answers: {},  // index -> 'A'|'B'|'C'|'D'|'E'
-        flagged: {},  // index -> true
+        answers: {},
+        flagged: {},
         currentIdx: 0,
         timed,
         durationSec,
@@ -1814,7 +2461,6 @@
 
       document.getElementById('exam-q-stem').textContent = q.q;
 
-      // Optional Table or Embedded Figure
       const mediaEl = document.getElementById('exam-q-media');
       let mediaHtml = '';
       if (q.table) {
@@ -1831,7 +2477,6 @@
         mediaEl.classList.add('hidden');
       }
 
-      // Choices
       const listEl = document.getElementById('exam-choices-list');
       listEl.innerHTML = '';
       Object.entries(q.choices).forEach(([letter, text]) => {
@@ -1993,7 +2638,6 @@
       state.reviewFilter = 'all';
       navigateTo('review');
 
-      // Persist to Cloud Firestore (strictly matching firestore_rules.txt schema)
       setSyncStatus('syncing', 'Saving...');
       try {
         const firestorePayload = {
@@ -2006,7 +2650,6 @@
           percentage: boardRating,
           passed: boardRating >= 75,
           submittedAt: serverTimestamp(),
-          // Extended portal review fields
           boardGroup: attempt.boardGroup,
           boardGroupName: attempt.boardGroupName,
           isMajor: attempt.isMajor,
@@ -2029,7 +2672,6 @@
         setSyncStatus('synced', 'Cloud Synced');
         showToast(`Take #${takeNumber} saved & synced: ${boardRating.toFixed(2)}%`, boardRating >= 75 ? 'success' : 'info');
       } catch (err) {
-        // Keep visible locally for this session while alerting the user
         state.attempts.push(attempt);
         setSyncStatus('error', 'Sync Error');
         showToast(`Score recorded locally, but cloud sync failed: ${friendlyFirebaseError(err)}`, 'warn');
@@ -2065,7 +2707,6 @@
       document.getElementById('rev-unanswered').textContent = String(att.unanswered);
       document.getElementById('rev-time').textContent = formatTime(att.elapsedSec);
 
-      // Highlight filter buttons
       document.querySelectorAll('.rev-filter-btn').forEach(btn => {
         const active = btn.dataset.revFilter === state.reviewFilter;
         btn.className = `rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded transition ${active ? 'bg-[#0F2342] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
@@ -2159,6 +2800,7 @@
     // =========================================================================
     function renderSummaryView() {
       const u = state.user;
+      if (!u) return;
       document.getElementById('summary-examinee-line').textContent = `Examinee: ${u.name} (${u.examineeId})  •  ${u.school}  •  Target: ${u.target}`;
 
       const isBest = state.summaryMode === 'best';
@@ -2167,7 +2809,6 @@
 
       const calc = computeMTLERatings(state.summaryMode);
 
-      // Verdict Banner
       const banner = document.getElementById('summary-verdict-banner');
       const bannerStyles = {
         PASSED: 'bg-emerald-50 border-emerald-300 text-emerald-950',
@@ -2177,7 +2818,7 @@
         INCOMPLETE: 'bg-slate-50 border-slate-200 text-slate-700'
       };
       banner.className = `mt-5 p-5 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${bannerStyles[calc.verdict]}`;
-      const displayGWA = calc.completedWeight === 0 ? '—' : (calc.allGroupsComplete ? calc.overallGWA.toFixed(2) + '%' : calc.projectedGWA.toFixed(2) + '%');
+      const displayGWA = calc.completedWeight === 0 ? '—' : calc.effectiveGWA.toFixed(2) + '%';
       const gwaSubLabel = calc.completedWeight === 0 ? 'No Exams Taken' : (calc.allGroupsComplete ? 'Official General Weighted Average' : `Projected GWA (${calc.completedWeight}% Weight Taken)`);
       banner.innerHTML = `
         <div>
@@ -2190,7 +2831,6 @@
         </div>
       `;
 
-      // 3 Statutory Criteria Cards
       const criteriaEl = document.getElementById('summary-criteria-cards');
       const critItems = [
         {
@@ -2198,7 +2838,7 @@
           rule: 'Must be ≥ 75.00%',
           met: calc.completedWeight > 0 && calc.passGWA,
           pending: calc.completedWeight === 0,
-          detail: calc.completedWeight === 0 ? 'Pending attempts' : `${(calc.allGroupsComplete ? calc.overallGWA : calc.projectedGWA).toFixed(2)}% computed`
+          detail: calc.completedWeight === 0 ? 'Pending attempts' : `${calc.effectiveGWA.toFixed(2)}% computed`
         },
         {
           title: '2. Major Subject Floor',
@@ -2233,7 +2873,6 @@
         `;
       }).join('');
 
-      // 6 Board Subjects Table
       const tbody = document.getElementById('summary-board-tbody');
       tbody.innerHTML = calc.boardResults.map(b => {
         let remarkBadge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Not Taken</span>';
@@ -2271,7 +2910,6 @@
         </tr>
       `;
 
-      // 10-Subject Breakdown Table
       const subTbody = document.getElementById('summary-sub-tbody');
       subTbody.innerHTML = SUBJECT_ORDER.map(sid => {
         const m = EXAM_BANK[sid].meta;
@@ -2300,6 +2938,34 @@
       renderRatingsChart(calc.boardResults);
     }
 
+    function createThresholdPlugin() {
+      return {
+        id: 'mtleThresholds',
+        afterDatasetsDraw(chart) {
+          const { ctx: c, chartArea: { left, right }, scales: { y } } = chart;
+          c.save();
+          const y75 = y.getPixelForValue(75);
+          c.beginPath();
+          c.setLineDash([5, 4]);
+          c.strokeStyle = '#0F2342';
+          c.lineWidth = 1.5;
+          c.moveTo(left, y75);
+          c.lineTo(right, y75);
+          c.stroke();
+
+          const y50 = y.getPixelForValue(50);
+          c.beginPath();
+          c.setLineDash([3, 3]);
+          c.strokeStyle = '#B91C1C';
+          c.lineWidth = 1;
+          c.moveTo(left, y50);
+          c.lineTo(right, y50);
+          c.stroke();
+          c.restore();
+        }
+      };
+    }
+
     function renderRatingsChart(boardResults) {
       const ctx = document.getElementById('ratings-chart');
       if (!ctx || typeof Chart === 'undefined') return;
@@ -2316,34 +2982,6 @@
         if (b.isMajor && b.rating < 50) return '#B91C1C';
         return '#B45309';
       });
-
-      const thresholdPlugin = {
-        id: 'mtleThresholds',
-        afterDatasetsDraw(chart) {
-          const { ctx: c, chartArea: { left, right }, scales: { y } } = chart;
-          c.save();
-          // 75% Passing Line
-          const y75 = y.getPixelForValue(75);
-          c.beginPath();
-          c.setLineDash([5, 4]);
-          c.strokeStyle = '#0F2342';
-          c.lineWidth = 1.5;
-          c.moveTo(left, y75);
-          c.lineTo(right, y75);
-          c.stroke();
-
-          // 50% Major Floor Line
-          const y50 = y.getPixelForValue(50);
-          c.beginPath();
-          c.setLineDash([3, 3]);
-          c.strokeStyle = '#B91C1C';
-          c.lineWidth = 1;
-          c.moveTo(left, y50);
-          c.lineTo(right, y50);
-          c.stroke();
-          c.restore();
-        }
-      };
 
       state.chartInstance = new Chart(ctx, {
         type: 'bar',
@@ -2384,7 +3022,7 @@
             }
           }
         },
-        plugins: [thresholdPlugin]
+        plugins: [createThresholdPlugin()]
       });
     }
 
@@ -2454,6 +3092,969 @@
     }
 
     // =========================================================================
+    // VIEW 6: TAKER MESSAGES / CHAT WITH ADMIN
+    // =========================================================================
+    function updateTakerUnreadBadges(count) {
+      state.takerUnread = Number(count || 0);
+      ['nav-chat-badge', 'mobile-chat-badge', 'floating-chat-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.takerUnread > 0) {
+          el.textContent = state.takerUnread > 99 ? '99+' : String(state.takerUnread);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function startTakerChatListeners(uid) {
+      if (unsubTakerChatMeta) { unsubTakerChatMeta(); unsubTakerChatMeta = null; }
+      if (unsubTakerChatMsgs) { unsubTakerChatMsgs(); unsubTakerChatMsgs = null; }
+
+      unsubTakerChatMeta = onSnapshot(doc(db, 'chats', uid), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          const unread = Number(d.unreadByTaker || 0);
+          if (state.view === 'chat' && unread > 0) {
+            markTakerChatRead();
+          } else {
+            updateTakerUnreadBadges(unread);
+          }
+        } else {
+          updateTakerUnreadBadges(0);
+        }
+      }, () => {});
+
+      const msgQuery = query(
+        collection(db, 'chats', uid, 'messages'),
+        orderBy('createdAt', 'asc')
+      );
+      unsubTakerChatMsgs = onSnapshot(msgQuery, (snap) => {
+        const msgs = [];
+        snap.forEach(docSnap => {
+          msgs.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        state.takerMessages = msgs;
+        if (state.view === 'chat') {
+          renderTakerChat();
+        }
+      }, () => {});
+    }
+
+    async function markTakerChatRead() {
+      if (!state.user || state.isAdmin) return;
+      updateTakerUnreadBadges(0);
+      try {
+        await setDoc(doc(db, 'chats', state.user.uid), {
+          unreadByTaker: 0
+        }, { merge: true });
+      } catch (_) {}
+    }
+
+    function renderChatMessagesInto(containerEl, messages, viewerRole) {
+      if (!messages || messages.length === 0) {
+        containerEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 text-xs py-10">
+            <i data-lucide="message-circle" class="w-8 h-8 mb-2 opacity-50"></i>
+            <p class="font-medium text-slate-500">No messages yet.</p>
+            <p class="mt-0.5">${viewerRole === 'taker' ? 'Send a message below to reach the Portal Administrator.' : 'Send a message below to start a conversation with this examinee.'}</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      containerEl.innerHTML = messages.map(m => {
+        const isMine = m.senderRole === viewerRole;
+        const alignCls = isMine ? 'items-end' : 'items-start';
+        const bubbleCls = isMine
+          ? 'bg-[#0F2342] text-white rounded-2xl rounded-br-sm'
+          : 'bg-white text-slate-800 border border-slate-200 rounded-2xl rounded-bl-sm';
+        const label = isMine ? 'You' : (m.senderRole === 'admin' ? 'Portal Administrator' : (m.senderName || 'Examinee'));
+        const timeStr = formatShortTime(m.createdAt || m.clientCreatedAt);
+
+        return `
+          <div class="flex flex-col ${alignCls}">
+            <span class="text-[10px] font-semibold text-slate-500 mb-0.5 px-1">${escapeHtml(label)}</span>
+            <div class="max-w-[85%] sm:max-w-[72%] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs break-words whitespace-pre-wrap ${bubbleCls}">${escapeHtml(m.text)}</div>
+            <span class="text-[10px] text-slate-400 mt-0.5 px-1 tabular-nums">${escapeHtml(timeStr)}</span>
+          </div>
+        `;
+      }).join('');
+
+      containerEl.scrollTop = containerEl.scrollHeight;
+    }
+
+    function renderTakerChat() {
+      const container = document.getElementById('taker-chat-messages');
+      renderChatMessagesInto(container, state.takerMessages, 'taker');
+    }
+
+    async function handleTakerSendMessage(e) {
+      e.preventDefault();
+      if (!state.user || state.isAdmin) return;
+      const input = document.getElementById('taker-chat-input');
+      const btn = document.getElementById('taker-chat-send-btn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      btn.disabled = true;
+      const uid = state.user.uid;
+      const nowIso = new Date().toISOString();
+
+      try {
+        await setDoc(doc(db, 'chats', uid), {
+          takerUid: uid,
+          takerName: state.user.name,
+          takerEmail: state.user.email,
+          takerExamineeId: state.user.examineeId,
+          takerTarget: state.user.target,
+          lastMessage: text.slice(0, 140),
+          lastSenderRole: 'taker',
+          lastMessageAt: serverTimestamp(),
+          lastMessageClientAt: nowIso,
+          unreadByAdmin: increment(1),
+          unreadByTaker: 0
+        }, { merge: true });
+
+        await addDoc(collection(db, 'chats', uid, 'messages'), {
+          senderUid: uid,
+          senderName: state.user.name,
+          senderRole: 'taker',
+          text,
+          createdAt: serverTimestamp(),
+          clientCreatedAt: nowIso
+        });
+      } catch (err) {
+        input.value = text;
+        showToast(friendlyFirebaseError(err), 'warn');
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+
+    // =========================================================================
+    // VIEW 7: TAKER PROFILE (VIEW & EDIT INFORMATION)
+    // =========================================================================
+    function renderProfileView() {
+      const u = state.user;
+      if (!u) return;
+
+      document.getElementById('profile-avatar-initials').textContent = getInitials(u.name);
+      document.getElementById('profile-card-name').textContent = u.name;
+      document.getElementById('profile-card-id').textContent = u.examineeId;
+      document.getElementById('profile-card-email').textContent = u.email;
+      document.getElementById('profile-card-target').textContent = u.target || 'March 2027 MTLE';
+      document.getElementById('profile-card-school').textContent = u.school || 'Independent Reviewee';
+      document.getElementById('profile-card-phone').textContent = u.phone || 'Not provided';
+      document.getElementById('profile-card-takes').textContent = String(state.attempts.length);
+
+      const calc = computeMTLERatings(state.summaryMode);
+      document.getElementById('profile-card-gwa').textContent = calc.effectiveGWA !== null ? calc.effectiveGWA.toFixed(2) + '%' : '—';
+
+      document.getElementById('prof-name').value = u.name || '';
+      const targetSel = document.getElementById('prof-target');
+      if (u.target && !Array.from(targetSel.options).some(o => o.value === u.target)) {
+        const opt = document.createElement('option');
+        opt.value = u.target;
+        opt.textContent = u.target;
+        targetSel.appendChild(opt);
+      }
+      targetSel.value = u.target || 'March 2027 MTLE';
+      document.getElementById('prof-school').value = u.school || '';
+      document.getElementById('prof-phone').value = u.phone || '';
+      document.getElementById('prof-bio').value = u.bio || '';
+      document.getElementById('prof-examinee-id').value = u.examineeId || '';
+      document.getElementById('prof-email').value = u.email || '';
+    }
+
+    async function handleProfileSave(e) {
+      e.preventDefault();
+      if (!state.user || state.isAdmin) return;
+
+      const msgEl = document.getElementById('profile-status-msg');
+      const btn = document.getElementById('profile-save-btn');
+      const label = document.getElementById('profile-save-label');
+      msgEl.classList.add('hidden');
+
+      const name = document.getElementById('prof-name').value.trim();
+      const target = document.getElementById('prof-target').value;
+      const school = document.getElementById('prof-school').value.trim() || 'Independent Reviewee';
+      const phone = document.getElementById('prof-phone').value.trim();
+      const bio = document.getElementById('prof-bio').value.trim();
+
+      if (!name) {
+        msgEl.textContent = 'Full name is required.';
+        msgEl.className = 'text-xs px-3.5 py-2.5 rounded border bg-red-50 border-red-200 text-red-800';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      label.textContent = 'Saving Changes...';
+      setSyncStatus('syncing', 'Saving...');
+
+      try {
+        const uid = state.user.uid;
+        await setDoc(doc(db, 'users', uid), {
+          name,
+          target,
+          school,
+          phone,
+          bio,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        if (auth.currentUser) {
+          await updateProfile(auth.currentUser, { displayName: name }).catch(() => {});
+        }
+
+        // Keep chat metadata synced with updated profile info
+        await setDoc(doc(db, 'chats', uid), {
+          takerUid: uid,
+          takerName: name,
+          takerEmail: state.user.email,
+          takerExamineeId: state.user.examineeId,
+          takerTarget: target
+        }, { merge: true }).catch(() => {});
+
+        state.user = { ...state.user, name, target, school, phone, bio };
+        updateUserHeaderUI(state.user);
+        renderProfileView();
+        setSyncStatus('synced', 'Cloud Synced');
+
+        msgEl.textContent = 'Profile updated and synced across all your devices.';
+        msgEl.className = 'text-xs px-3.5 py-2.5 rounded border bg-emerald-50 border-emerald-200 text-emerald-800';
+        msgEl.classList.remove('hidden');
+        showToast('Profile information updated.', 'success');
+      } catch (err) {
+        setSyncStatus('error', 'Sync Error');
+        msgEl.textContent = friendlyFirebaseError(err);
+        msgEl.className = 'text-xs px-3.5 py-2.5 rounded border bg-red-50 border-red-200 text-red-800';
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Save Profile Changes';
+      }
+    }
+
+    // =========================================================================
+    // ADMIN PORTAL: CLOUD LISTENERS, ANALYTICS, INDIVIDUAL RECORDS & CHAT
+    // =========================================================================
+    function startAdminCloudListeners() {
+      setSyncStatus('syncing', 'Loading Records...');
+
+      // 1. Listen to all registered users
+      unsubAdminUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+        const activeUids = new Set();
+        snapshot.forEach(docSnap => {
+          const d = docSnap.data();
+          const uid = docSnap.id;
+          if ((d.email || '').toLowerCase() === ADMIN_AUTH_EMAIL || d.role === 'admin') return;
+
+          activeUids.add(uid);
+          state.adminTakers[uid] = {
+            uid,
+            name: d.name || (d.email ? d.email.split('@')[0] : 'Examinee'),
+            email: d.email || '',
+            school: d.school || 'Independent Reviewee',
+            target: d.target || 'March 2027 MTLE',
+            phone: d.phone || '',
+            bio: d.bio || '',
+            examineeId: d.examineeId || ('MTLE-' + uid.slice(0, 6).toUpperCase())
+          };
+
+          // Attach per-taker real-time attempts listener if not already listening
+          if (!unsubAdminUserAttempts.has(uid)) {
+            const attQ = query(collection(db, 'users', uid, 'attempts'), orderBy('submittedAt', 'asc'));
+            const unsubAtt = onSnapshot(attQ, (attSnap) => {
+              const counters = {};
+              const list = [];
+              attSnap.forEach(aDoc => {
+                const raw = aDoc.data();
+                counters[raw.subjectId] = (counters[raw.subjectId] || 0) + 1;
+                list.push(normalizeFirestoreAttempt(aDoc.id, raw, counters[raw.subjectId]));
+              });
+              state.adminAttemptsByUid[uid] = list;
+              refreshAdminUI();
+            }, () => {});
+            unsubAdminUserAttempts.set(uid, unsubAtt);
+          }
+        });
+
+        // Clean up removed users
+        Object.keys(state.adminTakers).forEach(uid => {
+          if (!activeUids.has(uid)) {
+            delete state.adminTakers[uid];
+            delete state.adminAttemptsByUid[uid];
+            if (unsubAdminUserAttempts.has(uid)) {
+              unsubAdminUserAttempts.get(uid)();
+              unsubAdminUserAttempts.delete(uid);
+            }
+          }
+        });
+
+        setSyncStatus('synced', 'Live Sync');
+        populateAdminTargetFilter();
+        refreshAdminUI();
+      }, (err) => {
+        setSyncStatus('error', 'Sync Error');
+        showToast(friendlyFirebaseError(err), 'warn');
+      });
+
+      // 2. Listen to all chat metadata documents
+      unsubAdminChats = onSnapshot(collection(db, 'chats'), (snapshot) => {
+        const meta = {};
+        let totalUnread = 0;
+        snapshot.forEach(docSnap => {
+          const d = docSnap.data();
+          meta[docSnap.id] = d;
+          totalUnread += Number(d.unreadByAdmin || 0);
+        });
+        state.adminChatsMeta = meta;
+        updateAdminUnreadBadges(totalUnread);
+        if (state.adminView === 'admin-chat') {
+          renderAdminChatList();
+        }
+      }, () => {});
+    }
+
+    function updateAdminUnreadBadges(count) {
+      ['admin-nav-chat-badge', 'admin-mobile-chat-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (count > 0) {
+          el.textContent = count > 99 ? '99+' : String(count);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function navigateAdminTo(viewName) {
+      state.adminView = viewName;
+      ['admin-group', 'admin-takers', 'admin-chat'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+      document.getElementById('admin-control-bar').classList.toggle('hidden', viewName === 'admin-chat');
+
+      document.querySelectorAll('[data-admin-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.adminNav === viewName);
+      });
+      document.getElementById('admin-mobile-nav').classList.add('hidden');
+
+      refreshAdminUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function populateAdminTargetFilter() {
+      const sel = document.getElementById('admin-target-filter');
+      if (!sel) return;
+      const defaults = ['March 2027 MTLE', 'August 2027 MTLE', 'March 2028 MTLE', 'August 2028 MTLE'];
+      const found = new Set(defaults);
+      Object.values(state.adminTakers).forEach(t => {
+        if (t.target) found.add(t.target);
+      });
+      const current = state.adminTargetFilter;
+      sel.innerHTML = '<option value="all">All Target MTLE Batches</option>' +
+        Array.from(found).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      sel.value = Array.from(sel.options).some(o => o.value === current) ? current : 'all';
+    }
+
+    function getEnrichedTakers() {
+      return Object.values(state.adminTakers).map(t => {
+        const attempts = state.adminAttemptsByUid[t.uid] || [];
+        const calc = computeMTLERatingsForList(attempts, state.adminMode);
+        return {
+          ...t,
+          attempts,
+          calc
+        };
+      });
+    }
+
+    function refreshAdminUI() {
+      if (!state.isAdmin) return;
+      const isBest = state.adminMode === 'best';
+      document.getElementById('admin-mode-latest-btn').className = `px-3 py-1.5 text-xs font-semibold rounded transition ${!isBest ? 'bg-[#0F2342] text-white' : 'text-slate-600 hover:text-[#0F2342]'}`;
+      document.getElementById('admin-mode-best-btn').className = `px-3 py-1.5 text-xs font-semibold rounded transition ${isBest ? 'bg-[#0F2342] text-white' : 'text-slate-600 hover:text-[#0F2342]'}`;
+
+      if (state.adminView === 'admin-group') renderAdminGroupView();
+      if (state.adminView === 'admin-takers') renderAdminTakersView();
+      if (state.adminView === 'admin-chat') {
+        renderAdminChatList();
+        if (state.adminActiveChatUid) renderAdminChatMessages();
+      }
+    }
+
+    function renderAdminGroupView() {
+      const allTakers = getEnrichedTakers();
+      const filtered = state.adminTargetFilter === 'all'
+        ? allTakers
+        : allTakers.filter(t => t.target === state.adminTargetFilter);
+
+      const activeTakers = filtered.filter(t => t.attempts.length > 0);
+      const totalTakes = filtered.reduce((s, t) => s + t.attempts.length, 0);
+      const gwas = activeTakers.map(t => t.calc.effectiveGWA).filter(v => v !== null);
+      const avgGWA = gwas.length ? gwas.reduce((s, v) => s + v, 0) / gwas.length : null;
+      const passCount = gwas.filter(v => v >= 75).length;
+      const passRate = gwas.length ? (passCount / gwas.length) * 100 : null;
+
+      document.getElementById('adm-kpi-takers').textContent = String(filtered.length);
+      document.getElementById('adm-kpi-cohort-label').textContent = state.adminTargetFilter === 'all' ? 'All Target Batches' : state.adminTargetFilter;
+      document.getElementById('adm-kpi-active').textContent = String(activeTakers.length);
+      document.getElementById('adm-kpi-takes').textContent = String(totalTakes);
+      document.getElementById('adm-kpi-gwa').textContent = avgGWA !== null ? avgGWA.toFixed(2) + '%' : '—';
+      document.getElementById('adm-kpi-passrate').textContent = passRate !== null ? `${passRate.toFixed(1)}% (${passCount}/${gwas.length})` : '—';
+
+      // Cohort comparison table across all target batches
+      const batchesMap = {};
+      allTakers.forEach(t => {
+        const key = t.target || 'Unassigned';
+        if (!batchesMap[key]) batchesMap[key] = [];
+        batchesMap[key].push(t);
+      });
+      const batchKeys = Object.keys(batchesMap).sort();
+      const cohortTbody = document.getElementById('admin-cohort-tbody');
+      if (batchKeys.length === 0) {
+        cohortTbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">No registered examinees yet.</td></tr>';
+      } else {
+        cohortTbody.innerHTML = batchKeys.map(batch => {
+          const list = batchesMap[batch];
+          const act = list.filter(t => t.attempts.length > 0);
+          const takes = list.reduce((s, t) => s + t.attempts.length, 0);
+          const bgwas = act.map(t => t.calc.effectiveGWA).filter(v => v !== null);
+          const bAvg = bgwas.length ? bgwas.reduce((s, v) => s + v, 0) / bgwas.length : null;
+          const bPass = bgwas.filter(v => v >= 75).length;
+          const bMlt = bgwas.filter(v => v >= 70 && v < 75).length;
+          const bLow = bgwas.filter(v => v < 70).length;
+          const isSelected = state.adminTargetFilter === batch;
+
+          return `
+            <tr data-pick-batch="${escapeHtml(batch)}" class="cursor-pointer transition ${isSelected ? 'bg-[#EEF3FA]' : 'hover:bg-slate-50'}">
+              <td class="py-3 px-4 font-bold text-[#0F2342]">${escapeHtml(batch)} ${isSelected ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[#0F2342] text-white">Selected</span>' : ''}</td>
+              <td class="py-3 px-3 text-center tabular-nums font-semibold">${list.length}</td>
+              <td class="py-3 px-3 text-center tabular-nums text-slate-700">${act.length}</td>
+              <td class="py-3 px-3 text-center tabular-nums text-slate-700">${takes}</td>
+              <td class="py-3 px-3 text-right tabular-nums font-bold ${bAvg !== null ? (bAvg >= 75 ? 'text-emerald-700' : bAvg >= 70 ? 'text-amber-700' : 'text-red-700') : 'text-slate-400'}">${bAvg !== null ? bAvg.toFixed(2) + '%' : '—'}</td>
+              <td class="py-3 px-3 text-center tabular-nums text-emerald-700 font-semibold">${bPass}</td>
+              <td class="py-3 px-3 text-center tabular-nums text-amber-700 font-semibold">${bMlt}</td>
+              <td class="py-3 px-3 text-center tabular-nums text-red-700 font-semibold">${bLow}</td>
+            </tr>
+          `;
+        }).join('');
+
+        cohortTbody.querySelectorAll('[data-pick-batch]').forEach(row => {
+          row.addEventListener('click', () => {
+            const b = row.dataset.pickBatch;
+            state.adminTargetFilter = state.adminTargetFilter === b ? 'all' : b;
+            document.getElementById('admin-target-filter').value = state.adminTargetFilter;
+            refreshAdminUI();
+          });
+        });
+      }
+
+      // 6 PRC Board Subjects Group Aggregation
+      const groupBoardStats = BOARD_GROUPS.map(grp => {
+        const ratings = [];
+        filtered.forEach(t => {
+          const br = t.calc.boardResults.find(x => x.id === grp.id);
+          if (br && br.taken && br.rating !== null) ratings.push(br.rating);
+        });
+        const avg = ratings.length ? ratings.reduce((s, v) => s + v, 0) / ratings.length : null;
+        const passed = ratings.filter(v => v >= 75).length;
+        const below50 = ratings.filter(v => v < 50).length;
+        return {
+          ...grp,
+          takersCount: ratings.length,
+          avg,
+          passRate: ratings.length ? (passed / ratings.length) * 100 : null,
+          below50
+        };
+      });
+
+      document.getElementById('admin-board-tbody').innerHTML = groupBoardStats.map(b => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4 font-semibold text-[#0F2342]">${escapeHtml(b.name)}</td>
+          <td class="py-3 px-3 text-right tabular-nums text-slate-600">${b.weight}%</td>
+          <td class="py-3 px-3 text-center tabular-nums font-semibold">${b.takersCount}</td>
+          <td class="py-3 px-3 text-right tabular-nums font-bold ${b.avg !== null ? (b.avg >= 75 ? 'text-emerald-700' : b.avg < 50 ? 'text-red-700' : 'text-amber-700') : 'text-slate-400'}">${b.avg !== null ? b.avg.toFixed(2) + '%' : '—'}</td>
+          <td class="py-3 px-3 text-right tabular-nums text-slate-700">${b.passRate !== null ? b.passRate.toFixed(1) + '%' : '—'}</td>
+          <td class="py-3 px-3 text-center tabular-nums ${b.below50 > 0 ? 'text-red-700 font-bold' : 'text-slate-400'}">${b.below50}</td>
+        </tr>
+      `).join('');
+
+      renderAdminGroupChart(groupBoardStats);
+
+      // 10-Subject Breakdown
+      document.getElementById('admin-sub-tbody').innerHTML = SUBJECT_ORDER.map(sid => {
+        const m = EXAM_BANK[sid].meta;
+        const scores = [];
+        let uniqueTakers = 0;
+        let totalSubTakes = 0;
+        filtered.forEach(t => {
+          const st = t.calc.subStats[sid];
+          if (st && st.taken) {
+            uniqueTakers++;
+            totalSubTakes += st.count;
+            scores.push(st.selected);
+          }
+        });
+        const mean = scores.length ? scores.reduce((s, v) => s + v, 0) / scores.length : null;
+        const high = scores.length ? Math.max(...scores) : null;
+        const low = scores.length ? Math.min(...scores) : null;
+        const pRate = scores.length ? (scores.filter(v => v >= 75).length / scores.length) * 100 : null;
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-2.5 px-4 font-semibold text-[#0F2342]">${escapeHtml(m.name)}</td>
+            <td class="py-2.5 px-3 text-center tabular-nums">${uniqueTakers}</td>
+            <td class="py-2.5 px-3 text-center tabular-nums">${totalSubTakes}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums font-bold ${mean !== null ? (mean >= 75 ? 'text-emerald-700' : 'text-red-700') : 'text-slate-400'}">${mean !== null ? mean.toFixed(2) + '%' : '—'}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${high !== null ? high.toFixed(2) + '%' : '—'}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${low !== null ? low.toFixed(2) + '%' : '—'}</td>
+            <td class="py-2.5 px-3 text-right tabular-nums text-slate-700">${pRate !== null ? pRate.toFixed(1) + '%' : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAdminGroupChart(groupBoardStats) {
+      const ctx = document.getElementById('admin-group-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (state.adminChartInstance) {
+        state.adminChartInstance.destroy();
+        state.adminChartInstance = null;
+      }
+
+      const labels = ['Clin. Chem.', 'Micro & Para', 'Clin. Micro.', 'Hematology', 'BB & Sero', 'HTMLE'];
+      const values = groupBoardStats.map(b => b.avg !== null ? Number(b.avg.toFixed(2)) : 0);
+      const colors = groupBoardStats.map(b => {
+        if (b.avg === null) return '#CBD5E1';
+        if (b.avg >= 75) return '#157347';
+        if (b.isMajor && b.avg < 50) return '#B91C1C';
+        return '#B45309';
+      });
+
+      state.adminChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Group Average (%)',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 4,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (item) => {
+                  const b = groupBoardStats[item.dataIndex];
+                  return b.avg !== null ? `${b.name}: ${b.avg.toFixed(2)}% avg (${b.takersCount} takers)` : `${b.name}: No takers yet`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => v + '%', font: { size: 11 } },
+              grid: { color: '#E2E8F0' }
+            },
+            x: {
+              ticks: { font: { size: 10 } },
+              grid: { display: false }
+            }
+          }
+        },
+        plugins: [createThresholdPlugin()]
+      });
+    }
+
+    function getVerdictBadgeHtml(verdict) {
+      const map = {
+        PASSED: 'bg-emerald-100 text-emerald-800',
+        MLT: 'bg-amber-100 text-amber-800',
+        FAILED: 'bg-red-100 text-red-800',
+        PRELIMINARY: 'bg-[#EEF3FA] text-[#0F2342]',
+        INCOMPLETE: 'bg-slate-100 text-slate-500'
+      };
+      const labelMap = {
+        PASSED: 'Passed',
+        MLT: 'MLT Eligible',
+        FAILED: 'Failed',
+        PRELIMINARY: 'Preliminary',
+        INCOMPLETE: 'No Takes'
+      };
+      return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded ${map[verdict] || map.INCOMPLETE}">${labelMap[verdict] || verdict}</span>`;
+    }
+
+    function renderAdminTakersView() {
+      const all = getEnrichedTakers();
+      const q = state.adminSearch.trim().toLowerCase();
+
+      const filtered = all.filter(t => {
+        if (state.adminTargetFilter !== 'all' && t.target !== state.adminTargetFilter) return false;
+        if (state.adminStatusFilter !== 'all' && t.calc.verdict !== state.adminStatusFilter) return false;
+        if (q) {
+          const hay = `${t.name} ${t.examineeId} ${t.email} ${t.school} ${t.target}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.calc.effectiveGWA ?? -1) - (a.calc.effectiveGWA ?? -1));
+
+      const tbody = document.getElementById('admin-takers-tbody');
+      const emptyEl = document.getElementById('admin-takers-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(t => {
+        const gwa = t.calc.effectiveGWA;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4">
+              <p class="font-bold text-[#0F2342]">${escapeHtml(t.name)}</p>
+              <p class="text-[11px] text-slate-500 tabular-nums">${escapeHtml(t.examineeId)} • ${escapeHtml(t.email)}</p>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-700">${escapeHtml(t.school)}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-[#1E3A5F] whitespace-nowrap">${escapeHtml(t.target)}</td>
+            <td class="py-3 px-3 text-center tabular-nums font-semibold">${t.attempts.length}</td>
+            <td class="py-3 px-3 text-center tabular-nums text-slate-700">${t.calc.subjectsTakenCount} / 10</td>
+            <td class="py-3 px-3 text-right tabular-nums font-bold ${gwa !== null ? (gwa >= 75 ? 'text-emerald-700' : gwa >= 70 ? 'text-amber-700' : 'text-red-700') : 'text-slate-400'}">${gwa !== null ? gwa.toFixed(2) + '%' : '—'}</td>
+            <td class="py-3 px-3 text-center">${getVerdictBadgeHtml(t.calc.verdict)}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-adm-record="${t.uid}" class="px-2.5 py-1 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-[11px] font-semibold rounded transition">
+                  View Record
+                </button>
+                <button type="button" data-adm-msg="${t.uid}" class="px-2.5 py-1 border border-slate-300 bg-white hover:bg-slate-50 text-[#0F2342] text-[11px] font-semibold rounded transition">
+                  Chat
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-adm-record]').forEach(btn => {
+        btn.addEventListener('click', () => openAdminTakerDetailModal(btn.dataset.admRecord));
+      });
+      tbody.querySelectorAll('[data-adm-msg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigateAdminTo('admin-chat');
+          selectAdminChatTaker(btn.dataset.admMsg);
+        });
+      });
+    }
+
+    function openAdminTakerDetailModal(uid) {
+      const taker = state.adminTakers[uid];
+      if (!taker) return;
+      const attempts = state.adminAttemptsByUid[uid] || [];
+      const calc = computeMTLERatingsForList(attempts, state.adminMode);
+
+      const boardRows = calc.boardResults.map(b => `
+        <tr class="border-b border-slate-200">
+          <td class="py-2 px-3 font-semibold text-[#0F2342]">${escapeHtml(b.name)}</td>
+          <td class="py-2 px-2 text-right tabular-nums">${b.weight}%</td>
+          <td class="py-2 px-2 text-right tabular-nums font-bold ${b.taken ? (b.rating >= 75 ? 'text-emerald-700' : 'text-red-700') : 'text-slate-400'}">${b.taken ? b.rating.toFixed(2) + '%' : '—'}</td>
+          <td class="py-2 px-2 text-right tabular-nums">${b.taken ? b.weightedPoints.toFixed(2) : '—'}</td>
+        </tr>
+      `).join('');
+
+      const historyRows = attempts.slice().reverse().map(a => `
+        <tr class="border-b border-slate-100">
+          <td class="py-1.5 px-2 font-semibold text-[#0F2342]">Take #${a.takeNumber}</td>
+          <td class="py-1.5 px-2">${escapeHtml(a.subjectName)}</td>
+          <td class="py-1.5 px-2 text-slate-500 tabular-nums">${escapeHtml(formatDateTime(a.submittedAt))}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums">${a.correct}/${a.totalItems}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums font-bold ${a.boardRating >= 75 ? 'text-emerald-700' : 'text-red-700'}">${a.boardRating.toFixed(2)}%</td>
+        </tr>
+      `).join('');
+
+      const bodyHtml = `
+        <div class="space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-serif-formal text-base font-bold text-[#0F2342]">${escapeHtml(taker.name)}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(taker.examineeId)} • ${escapeHtml(taker.email)}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(taker.school)} • <strong>${escapeHtml(taker.target)}</strong></p>
+              ${taker.phone ? `<p class="text-xs text-slate-500 mt-0.5">Contact: ${escapeHtml(taker.phone)}</p>` : ''}
+              ${taker.bio ? `<p class="text-xs text-slate-500 italic mt-1">"${escapeHtml(taker.bio)}"</p>` : ''}
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">${state.adminMode === 'best' ? 'Best Take' : 'Latest Take'} GWA</p>
+              <p class="text-2xl font-bold text-[#0F2342] tabular-nums">${calc.effectiveGWA !== null ? calc.effectiveGWA.toFixed(2) + '%' : '—'}</p>
+              <div class="mt-1">${getVerdictBadgeHtml(calc.verdict)}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342] mb-2">Official 6 Board Subject Ratings</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#0F2342] text-white">
+                  <tr>
+                    <th class="py-2 px-3">Board Subject</th>
+                    <th class="py-2 px-2 text-right">Weight</th>
+                    <th class="py-2 px-2 text-right">Rating</th>
+                    <th class="py-2 px-2 text-right">Weighted</th>
+                  </tr>
+                </thead>
+                <tbody>${boardRows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F2342] mb-2">Individual Exam Attempts (${attempts.length})</h4>
+            ${attempts.length === 0
+              ? '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded p-4 text-center">No attempts recorded yet.</p>'
+              : `<div class="overflow-x-auto border border-slate-200 rounded max-h-56 overflow-y-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                      <tr>
+                        <th class="py-2 px-2">Take</th>
+                        <th class="py-2 px-2">Subject</th>
+                        <th class="py-2 px-2">Date</th>
+                        <th class="py-2 px-2 text-right">Raw</th>
+                        <th class="py-2 px-2 text-right">Rating</th>
+                      </tr>
+                    </thead>
+                    <tbody>${historyRows}</tbody>
+                  </table>
+                </div>`}
+          </div>
+        </div>
+      `;
+
+      openModal('Individual Examinee Record', bodyHtml, [
+        {
+          label: 'Message Examinee',
+          className: 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-[#B48A3E] hover:bg-[#9C752F] text-white',
+          onClick: () => {
+            navigateAdminTo('admin-chat');
+            selectAdminChatTaker(uid);
+          }
+        },
+        { label: 'Close', className: 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-md bg-[#0F2342] text-white hover:bg-[#1E3A5F]' }
+      ], 'max-w-3xl');
+    }
+
+    function exportAdminCSV() {
+      const all = getEnrichedTakers();
+      const filtered = state.adminTargetFilter === 'all'
+        ? all
+        : all.filter(t => t.target === state.adminTargetFilter);
+
+      const headers = [
+        'Examinee ID', 'Full Name', 'Email', 'School/Review Center', 'Target MTLE',
+        'Total Takes', 'Subjects Completed', 'GWA (%)', 'Status',
+        'Clin Chem (%)', 'Micro & Para (%)', 'Clin Micro (%)', 'Hematology (%)', 'BB & Sero (%)', 'HTMLE (%)'
+      ];
+
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = filtered.map(t => {
+        const brMap = {};
+        t.calc.boardResults.forEach(b => { brMap[b.id] = b.taken ? b.rating.toFixed(2) : ''; });
+        return [
+          t.examineeId, t.name, t.email, t.school, t.target,
+          t.attempts.length, `${t.calc.subjectsTakenCount}/10`,
+          t.calc.effectiveGWA !== null ? t.calc.effectiveGWA.toFixed(2) : '',
+          t.calc.verdict,
+          brMap.cc, brMap.mp, brMap.cm, brMap.hema, brMap.bbis, brMap.htmle
+        ].map(escCsv).join(',');
+      });
+
+      const csv = [headers.map(escCsv).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeCohort = state.adminTargetFilter.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      a.href = url;
+      a.download = `mtle_records_${safeCohort}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV report exported.', 'success');
+    }
+
+    // =========================================================================
+    // ADMIN CHAT INBOX & REAL-TIME MESSAGING
+    // =========================================================================
+    function renderAdminChatList() {
+      const listEl = document.getElementById('admin-chat-list');
+      const q = state.adminChatSearch.trim().toLowerCase();
+
+      const takers = Object.values(state.adminTakers).map(t => {
+        const meta = state.adminChatsMeta[t.uid] || {};
+        let sortTime = 0;
+        if (meta.lastMessageAt && typeof meta.lastMessageAt.toMillis === 'function') {
+          sortTime = meta.lastMessageAt.toMillis();
+        } else if (meta.lastMessageClientAt) {
+          sortTime = new Date(meta.lastMessageClientAt).getTime() || 0;
+        }
+        return {
+          ...t,
+          lastMessage: meta.lastMessage || '',
+          lastTime: meta.lastMessageAt || meta.lastMessageClientAt || null,
+          sortTime,
+          unread: Number(meta.unreadByAdmin || 0)
+        };
+      }).filter(t => {
+        if (!q) return true;
+        return `${t.name} ${t.examineeId} ${t.target} ${t.email}`.toLowerCase().includes(q);
+      }).sort((a, b) => {
+        if (b.unread !== a.unread) return b.unread - a.unread;
+        if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+        return a.name.localeCompare(b.name);
+      });
+
+      document.getElementById('admin-chat-count').textContent = `${takers.length} taker${takers.length === 1 ? '' : 's'}`;
+
+      if (takers.length === 0) {
+        listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No examinees found.</div>';
+        return;
+      }
+
+      listEl.innerHTML = takers.map(t => {
+        const active = state.adminActiveChatUid === t.uid;
+        return `
+          <button type="button" data-chat-uid="${t.uid}" class="w-full text-left p-3.5 transition flex items-start justify-between gap-2 ${active ? 'bg-[#EEF3FA] border-l-4 border-l-[#0F2342]' : 'hover:bg-slate-50'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <p class="text-xs sm:text-sm font-bold text-[#0F2342] truncate">${escapeHtml(t.name)}</p>
+                ${t.unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none tabular-nums">${t.unread}</span>` : ''}
+              </div>
+              <p class="text-[10px] font-semibold text-[#B48A3E] truncate">${escapeHtml(t.target)} • ${escapeHtml(t.examineeId)}</p>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${t.lastMessage ? escapeHtml(t.lastMessage) : '<span class="italic text-slate-400">No messages yet</span>'}</p>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0 tabular-nums">${escapeHtml(formatShortTime(t.lastTime))}</span>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-chat-uid]').forEach(btn => {
+        btn.addEventListener('click', () => selectAdminChatTaker(btn.dataset.chatUid));
+      });
+    }
+
+    function selectAdminChatTaker(uid) {
+      const taker = state.adminTakers[uid];
+      if (!taker) return;
+
+      state.adminActiveChatUid = uid;
+      if (unsubAdminActiveMsgs) { unsubAdminActiveMsgs(); unsubAdminActiveMsgs = null; }
+
+      document.getElementById('admin-chat-peer-name').textContent = taker.name;
+      document.getElementById('admin-chat-peer-meta').textContent = `${taker.examineeId} • ${taker.target} • ${taker.school}`;
+      const viewRecBtn = document.getElementById('admin-chat-view-record-btn');
+      viewRecBtn.classList.remove('hidden');
+
+      const input = document.getElementById('admin-chat-input');
+      const sendBtn = document.getElementById('admin-chat-send-btn');
+      input.disabled = false;
+      input.placeholder = `Reply to ${taker.name}...`;
+      sendBtn.disabled = false;
+
+      // Mobile responsive pane toggle
+      if (window.innerWidth < 1024) {
+        document.getElementById('admin-chat-sidebar').classList.add('hidden');
+        document.getElementById('admin-chat-main').classList.remove('hidden');
+        document.getElementById('admin-chat-main').classList.add('flex');
+      }
+
+      // Mark unreadByAdmin = 0
+      setDoc(doc(db, 'chats', uid), { unreadByAdmin: 0 }, { merge: true }).catch(() => {});
+
+      const msgQuery = query(
+        collection(db, 'chats', uid, 'messages'),
+        orderBy('createdAt', 'asc')
+      );
+      unsubAdminActiveMsgs = onSnapshot(msgQuery, (snap) => {
+        const msgs = [];
+        snap.forEach(docSnap => msgs.push({ id: docSnap.id, ...docSnap.data() }));
+        state.adminActiveChatMessages = msgs;
+        renderAdminChatMessages();
+        setDoc(doc(db, 'chats', uid), { unreadByAdmin: 0 }, { merge: true }).catch(() => {});
+      }, () => {});
+
+      renderAdminChatList();
+    }
+
+    function renderAdminChatMessages() {
+      const container = document.getElementById('admin-chat-messages');
+      renderChatMessagesInto(container, state.adminActiveChatMessages, 'admin');
+    }
+
+    async function handleAdminSendMessage(e) {
+      e.preventDefault();
+      if (!state.isAdmin || !state.adminActiveChatUid) return;
+
+      const uid = state.adminActiveChatUid;
+      const taker = state.adminTakers[uid];
+      const input = document.getElementById('admin-chat-input');
+      const btn = document.getElementById('admin-chat-send-btn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      btn.disabled = true;
+      const nowIso = new Date().toISOString();
+
+      try {
+        await setDoc(doc(db, 'chats', uid), {
+          takerUid: uid,
+          takerName: taker ? taker.name : 'Examinee',
+          takerEmail: taker ? taker.email : '',
+          takerExamineeId: taker ? taker.examineeId : '',
+          takerTarget: taker ? taker.target : '',
+          lastMessage: text.slice(0, 140),
+          lastSenderRole: 'admin',
+          lastMessageAt: serverTimestamp(),
+          lastMessageClientAt: nowIso,
+          unreadByTaker: increment(1),
+          unreadByAdmin: 0
+        }, { merge: true });
+
+        await addDoc(collection(db, 'chats', uid, 'messages'), {
+          senderUid: state.user.uid,
+          senderName: 'Portal Administrator',
+          senderRole: 'admin',
+          text,
+          createdAt: serverTimestamp(),
+          clientCreatedAt: nowIso
+        });
+      } catch (err) {
+        input.value = text;
+        showToast(friendlyFirebaseError(err), 'warn');
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+
+    // =========================================================================
     // EVENT BINDINGS & INITIALIZATION
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
@@ -2471,15 +4072,21 @@
         if (e.target.id === 'modal-overlay') closeModal();
       });
 
-      // Portal Nav
+      // Taker Portal Nav
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
       });
+      document.getElementById('header-profile-btn').addEventListener('click', () => navigateTo('profile'));
+      document.getElementById('floating-chat-btn').addEventListener('click', () => navigateTo('chat'));
       document.getElementById('mobile-menu-btn').addEventListener('click', () => {
         document.getElementById('mobile-nav').classList.toggle('hidden');
       });
       document.getElementById('logout-btn').addEventListener('click', handleLogout);
       document.getElementById('dash-goto-summary').addEventListener('click', () => navigateTo('summary'));
+
+      // Taker Profile & Chat Forms
+      document.getElementById('profile-edit-form').addEventListener('submit', handleProfileSave);
+      document.getElementById('taker-chat-form').addEventListener('submit', handleTakerSendMessage);
 
       // Day Filter
       document.querySelectorAll('.day-filter-btn').forEach(btn => {
@@ -2530,7 +4137,7 @@
 
       // Keyboard shortcuts in Exam Room
       document.addEventListener('keydown', e => {
-        if (state.view !== 'exam' || !state.activeExam) return;
+        if (state.isAdmin || state.view !== 'exam' || !state.activeExam) return;
         if (!document.getElementById('modal-overlay').classList.contains('hidden')) return;
         if (e.key === 'ArrowLeft' && state.activeExam.currentIdx > 0) {
           state.activeExam.currentIdx--;
@@ -2573,9 +4180,55 @@
         renderHistoryView();
       });
 
-      // Monitor device online/offline state for Cloud Sync badge
+      // Admin Navigation & Controls
+      document.querySelectorAll('[data-admin-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigateAdminTo(btn.dataset.adminNav));
+      });
+      document.getElementById('admin-mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('admin-mobile-nav').classList.toggle('hidden');
+      });
+      document.getElementById('admin-logout-btn').addEventListener('click', handleLogout);
+      document.getElementById('admin-target-filter').addEventListener('change', e => {
+        state.adminTargetFilter = e.target.value;
+        refreshAdminUI();
+      });
+      document.getElementById('admin-mode-latest-btn').addEventListener('click', () => {
+        state.adminMode = 'latest';
+        refreshAdminUI();
+      });
+      document.getElementById('admin-mode-best-btn').addEventListener('click', () => {
+        state.adminMode = 'best';
+        refreshAdminUI();
+      });
+      document.getElementById('admin-export-csv-btn').addEventListener('click', exportAdminCSV);
+
+      document.getElementById('admin-taker-search').addEventListener('input', e => {
+        state.adminSearch = e.target.value;
+        renderAdminTakersView();
+      });
+      document.getElementById('admin-status-filter').addEventListener('change', e => {
+        state.adminStatusFilter = e.target.value;
+        renderAdminTakersView();
+      });
+
+      // Admin Chat Controls
+      document.getElementById('admin-chat-search').addEventListener('input', e => {
+        state.adminChatSearch = e.target.value;
+        renderAdminChatList();
+      });
+      document.getElementById('admin-chat-form').addEventListener('submit', handleAdminSendMessage);
+      document.getElementById('admin-chat-view-record-btn').addEventListener('click', () => {
+        if (state.adminActiveChatUid) openAdminTakerDetailModal(state.adminActiveChatUid);
+      });
+      document.getElementById('admin-chat-back-btn').addEventListener('click', () => {
+        document.getElementById('admin-chat-sidebar').classList.remove('hidden');
+        document.getElementById('admin-chat-main').classList.add('hidden');
+        document.getElementById('admin-chat-main').classList.remove('flex');
+      });
+
+      // Online/Offline Sync Indicator
       window.addEventListener('online', () => {
-        if (state.user) setSyncStatus('synced', 'Cloud Synced');
+        if (state.user) setSyncStatus('synced', state.isAdmin ? 'Live Sync' : 'Cloud Synced');
       });
       window.addEventListener('offline', () => {
         if (state.user) setSyncStatus('offline', 'Offline Cache');
@@ -2587,10 +4240,13 @@
           startCloudSync(firebaseUser);
         } else {
           stopCloudListeners();
+          state.isAdmin = false;
           state.user = null;
           state.attempts = [];
           document.getElementById('portal-shell').classList.add('hidden');
           document.getElementById('portal-shell').classList.remove('flex');
+          document.getElementById('admin-shell').classList.add('hidden');
+          document.getElementById('admin-shell').classList.remove('flex');
           document.getElementById('auth-view').classList.remove('hidden');
           hideAuthLoading();
           if (window.lucide) lucide.createIcons();
