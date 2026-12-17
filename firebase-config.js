@@ -1,4 +1,14 @@
+/**
+ * MTLE Licensure Examination Review Portal — Firebase Integration (Browser Modular SDK)
+ * Connected to Firebase Project: mtle-simulator-2026
+ *
+ * Note: Uses official Google CDN module URLs instead of bare "firebase/..." imports
+ * so this file works directly in plain HTML/JS deployments on GitHub + Vercel
+ * without requiring Node.js or a bundler.
+ */
+
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAnalytics, isSupported as isAnalyticsSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
 import {
   getAuth,
   createUserWithEmailAndPassword,
@@ -21,20 +31,38 @@ import {
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-// REPLACE THESE 6 PLACEHOLDERS WITH YOUR FIREBASE CONSOLE VALUES:
+// ---------------------------------------------------------------------------
+// 1. Firebase Console Configuration (mtle-simulator-2026)
+// ---------------------------------------------------------------------------
 const firebaseConfig = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_FIREBASE_APP_ID'
+  apiKey: "AIzaSyCs_zo4eJdBpwhxKmcP-CquFBl331EyzEs",
+  authDomain: "mtle-simulator-2026.firebaseapp.com",
+  projectId: "mtle-simulator-2026",
+  storageBucket: "mtle-simulator-2026.firebasestorage.app",
+  messagingSenderId: "799611016783",
+  appId: "1:799611016783:web:790e0cb470993d36a87c3a",
+  measurementId: "G-26B70J566W"
 };
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
+// Safely initialize Analytics (won't break login/exams if blocked by browser privacy settings)
+export let analytics = null;
+isAnalyticsSupported()
+  .then((supported) => {
+    if (supported) analytics = getAnalytics(app);
+  })
+  .catch(() => {});
+
+// ---------------------------------------------------------------------------
+// 2. Authentication (Sign Up, Log In, Log Out & Session Listener)
+// ---------------------------------------------------------------------------
+
+/**
+ * Registers a new MTLE examinee account and creates their Firestore profile.
+ */
 export async function registerExaminee({
   fullName,
   email,
@@ -61,15 +89,24 @@ export async function registerExaminee({
   return { user, profile: profileData };
 }
 
+/**
+ * Signs in an existing examinee using Email and Password.
+ */
 export async function loginExaminee(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   return credential.user;
 }
 
+/**
+ * Signs out the current examinee.
+ */
 export async function logoutExaminee() {
   await signOut(auth);
 }
 
+/**
+ * Subscribes to authentication state changes and returns the examinee profile.
+ */
 export function onAuthChange(callback) {
   return onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -84,6 +121,14 @@ export function onAuthChange(callback) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// 3. Exam Attempts & Multi-Take Score Recording (Cloud Firestore)
+// ---------------------------------------------------------------------------
+
+/**
+ * Records a submitted subject exam attempt (supports early submission at any item).
+ * Stored at: /users/{uid}/attempts/{attemptId}
+ */
 export async function saveExamAttempt(uid, attempt) {
   if (!uid) throw new Error('Authenticated examinee UID is required.');
 
@@ -112,6 +157,10 @@ export async function saveExamAttempt(uid, attempt) {
   return { id: docRef.id, ...payload };
 }
 
+/**
+ * Fetches recorded exam attempts for an examinee (newest first).
+ * Optionally filters by a specific `subjectId`.
+ */
 export async function getExamineeAttempts(uid, subjectId = null) {
   if (!uid) return [];
 
@@ -128,6 +177,9 @@ export async function getExamineeAttempts(uid, subjectId = null) {
   }));
 }
 
+// ---------------------------------------------------------------------------
+// 4. RA 5527 MTLE General Weighted Average (GWA) & Passing Rating Calculator
+// ---------------------------------------------------------------------------
 export const MTLE_BOARD_CLUSTERS = [
   { id: 'clinical_chemistry', name: 'Clinical Chemistry', weight: 0.20, isMajor: true },
   { id: 'microbiology_parasitology', name: 'Microbiology & Parasitology', weight: 0.20, isMajor: true },
@@ -137,6 +189,14 @@ export const MTLE_BOARD_CLUSTERS = [
   { id: 'htmle', name: 'Histopathologic Techniques, MT Laws & Ethics', weight: 0.10, isMajor: false }
 ];
 
+/**
+ * Computes the official PRC MTLE summary rating using each cluster's latest attempt.
+ * Rules (RA 5527, Sec. 17, 19 & 21):
+ * - GWA >= 75.00%
+ * - No major subject rating below 50.00%
+ * - Total relative weight of failed subjects (< 75%) must be < 60%
+ * - GWA >= 70.00% (if not passed) qualifies for Medical Laboratory Technician (MLT)
+ */
 export function computeMtleSummary(attempts) {
   const latestByCluster = {};
   for (const attempt of attempts) {
