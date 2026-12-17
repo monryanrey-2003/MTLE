@@ -1,0 +1,1486 @@
+/* ==========================================================================
+   MTLE Licensure Examination Review Portal — Formal Institutional Stylesheet
+   Aligned with PRC Medical Technologist Licensure Examination (RA 5527)
+   ========================================================================== */
+
+/* 1. Design Tokens & Custom Properties
+   -------------------------------------------------------------------------- */
+:root {
+  /* Institutional Palette */
+  --navy: #0F2342;
+  --navy-dark: #09172D;
+  --slate-blue: #1E3A5F;
+  --gold: #B48A3E;
+  --gold-mid: #D4B26A;
+  --gold-soft: #E2C27D;
+  --gold-light: #F7F1E3;
+  --gold-border: #E5D3AD;
+
+  /* Neutral Surfaces & Typography */
+  --bg-canvas: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-muted: #F8FAFD;
+  --border: #D9E1EC;
+  --border-strong: #C2CEDE;
+  --text-primary: #1A2433;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748B;
+
+  /* Semantic Evaluation States */
+  --pass: #157347;
+  --pass-bg: #ECFDF3;
+  --pass-border: #A7F3D0;
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --fail: #B91C1C;
+  --fail-bg: #FEF2F2;
+  --fail-border: #FECACA;
+  --info: #1D4ED8;
+  --info-bg: #EFF6FF;
+  --info-border: #BFDBFE;
+
+  /* Typography */
+  --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+
+  /* Layout & Elevation */
+  --container-max: 1200px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-xs: 0 1px 2px rgba(15, 35, 66, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 35, 66, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 35, 66, 0.10);
+  --shadow-lg: 0 14px 32px rgba(9, 23, 45, 0.18);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}
+
+/* 2. Reset & Base Typography
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-serif {
+  font-family: var(--font-serif);
+  color: var(--navy);
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+h1 { font-size: 1.625rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 700; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+h4 { font-size: 0.9375rem; font-weight: 700; }
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+}
+
+a {
+  color: var(--slate-blue);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.tabular-nums,
+td,
+.metric-value,
+.exam-timer,
+.score-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 3. Layout Containers & Reusable Cards
+   -------------------------------------------------------------------------- */
+.portal-main {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.formal-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.formal-card--elevated {
+  box-shadow: var(--shadow-sm);
+}
+
+.formal-card__header {
+  padding: 1rem 1.25rem;
+  background-color: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.formal-card__body {
+  padding: 1.25rem;
+}
+
+.gold-rule {
+  border-top: 3px solid var(--gold);
+}
+
+.navy-rule {
+  border-top: 3px solid var(--navy);
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-subtitle {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* 4. Buttons & Form Controls
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--slate-blue);
+  border-color: var(--slate-blue);
+  text-decoration: none;
+}
+
+.btn-gold {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #FFFFFF;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-color: #9A7431;
+  border-color: #9A7431;
+  text-decoration: none;
+}
+
+.btn-outline {
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--navy);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+  border-color: var(--navy);
+  text-decoration: none;
+}
+
+.btn-danger {
+  background-color: var(--fail);
+  border-color: var(--fail);
+  color: #FFFFFF;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #991B1B;
+  border-color: #991B1B;
+}
+
+.btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+  color: var(--navy);
+}
+
+.btn-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Form Elements */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.01em;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+
+.form-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.form-help {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+}
+
+.form-error {
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1rem;
+  background-color: var(--fail-bg);
+  border: 1px solid var(--fail-border);
+  border-left: 3px solid var(--fail);
+  border-radius: var(--radius-sm);
+  color: var(--fail);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* 5. Top Institutional Header & Navigation
+   -------------------------------------------------------------------------- */
+.portal-header {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--gold);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.portal-header__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.institutional-crest {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+  border: 2px solid var(--gold-soft);
+  color: var(--navy-dark);
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.portal-brand__title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.portal-brand__subtitle {
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0.1rem 0 0;
+}
+
+.portal-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 68px;
+}
+
+.nav-btn {
+  height: 100%;
+  padding: 0 0.9rem;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #CBD5E1;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-btn:hover {
+  color: #FFFFFF;
+}
+
+.nav-btn.active {
+  color: #FFFFFF;
+  border-bottom-color: var(--gold-mid);
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-user__meta {
+  text-align: right;
+  line-height: 1.25;
+}
+
+.header-user__name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.header-user__id {
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+}
+
+.btn-signout {
+  padding: 0.4rem 0.75rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(226, 194, 125, 0.4);
+  border-radius: var(--radius-sm);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.btn-signout:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* 6. Authentication Gate (Sign Up & Log In)
+   -------------------------------------------------------------------------- */
+.auth-wrapper {
+  min-height: calc(100vh - 68px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.auth-grid {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.auth-briefing {
+  background-color: var(--navy);
+  color: #E2E8F0;
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  border-top: 4px solid var(--gold);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-briefing h1 {
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.auth-briefing__eyebrow {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  margin-bottom: 0.85rem;
+  background-color: rgba(180, 138, 62, 0.2);
+  border: 1px solid rgba(226, 194, 125, 0.45);
+  border-radius: var(--radius-sm);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.auth-briefing__list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-briefing__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.875rem;
+  color: #CBD5E1;
+}
+
+.auth-briefing__bullet {
+  width: 6px;
+  height: 6px;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--gold-mid);
+  flex-shrink: 0;
+}
+
+.auth-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-tab {
+  padding: 0.9rem 1rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-tab.active {
+  background-color: var(--surface);
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+.auth-card__body {
+  padding: 1.5rem;
+}
+
+/* 7. Dashboard, Examinee Banner & Subject Cards
+   -------------------------------------------------------------------------- */
+.examinee-banner {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.examinee-banner__title {
+  margin-bottom: 0.25rem;
+}
+
+.examinee-banner__meta {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.examinee-banner__stats {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  text-align: right;
+}
+
+.stat-chip__label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+}
+
+.stat-chip__value {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* Day Filter Pills */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filter-pill {
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-pill:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.filter-pill.active {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+/* Subject Grid */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.subject-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.subject-card:hover {
+  border-color: var(--slate-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.subject-card__top {
+  padding: 1.15rem 1.25rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.subject-card__tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.subject-tag {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  color: #7A5B22;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.subject-card__title {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+}
+
+.subject-card__cluster {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* 3-Column Metrics Strip */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background-color: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.metrics-strip__cell {
+  padding: 0.7rem 0.85rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.metrics-strip__cell:last-child {
+  border-right: none;
+}
+
+.metrics-strip__label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+  margin-bottom: 0.15rem;
+}
+
+.metrics-strip__value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.subject-card__footer {
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.status-badge--pass {
+  background-color: var(--pass-bg);
+  color: var(--pass);
+  border-color: var(--pass-border);
+}
+
+.status-badge--warn {
+  background-color: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.status-badge--fail {
+  background-color: var(--fail-bg);
+  color: var(--fail);
+  border-color: var(--fail-border);
+}
+
+.status-badge--neutral {
+  background-color: var(--surface-muted);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+/* 8. Examination Room
+   -------------------------------------------------------------------------- */
+.exam-sticky-bar {
+  position: sticky;
+  top: 68px;
+  z-index: 30;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.exam-sticky-bar__title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0;
+}
+
+.exam-sticky-bar__meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.exam-sticky-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.exam-timer {
+  padding: 0.35rem 0.7rem;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* Question Panel */
+.question-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  padding: 1.5rem;
+}
+
+.question-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.question-number {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--slate-blue);
+}
+
+.question-stem {
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.68;
+  margin-bottom: 1.25rem;
+  white-space: pre-line;
+}
+
+/* Embedded Lab Tables & Histograms */
+.exam-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+}
+
+.exam-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.exam-table th,
+.exam-table td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  text-align: left;
+}
+
+.exam-table th {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.exam-table tbody tr:nth-child(even) {
+  background-color: var(--surface-muted);
+}
+
+.exam-figure {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.exam-figure img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+  border-radius: var(--radius-sm);
+}
+
+/* Option Cards */
+.option-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+
+.option-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.option-card:hover {
+  background-color: var(--surface-muted);
+  border-color: var(--slate-blue);
+}
+
+.option-card.selected {
+  background-color: #EEF3F9;
+  border-color: var(--navy);
+  box-shadow: inset 4px 0 0 var(--navy);
+}
+
+.option-card.correct {
+  background-color: var(--pass-bg);
+  border-color: var(--pass);
+  box-shadow: inset 4px 0 0 var(--pass);
+}
+
+.option-card.incorrect {
+  background-color: var(--fail-bg);
+  border-color: var(--fail);
+  box-shadow: inset 4px 0 0 var(--fail);
+}
+
+.option-letter {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-muted);
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.option-card.selected .option-letter {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.option-card.correct .option-letter {
+  background-color: var(--pass);
+  border-color: var(--pass);
+  color: #FFFFFF;
+}
+
+.option-card.incorrect .option-letter {
+  background-color: var(--fail);
+  border-color: var(--fail);
+  color: #FFFFFF;
+}
+
+.question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Item Navigator Grid */
+.navigator-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  padding: 1rem;
+  position: sticky;
+  top: 148px;
+}
+
+.navigator-panel__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.65rem;
+}
+
+.q-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.q-nav-cell {
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.q-nav-cell:hover {
+  border-color: var(--navy);
+}
+
+.q-nav-cell.answered {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.q-nav-cell.flagged {
+  background-color: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.q-nav-cell.current {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.navigator-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.legend-dot--answered { background-color: var(--navy); }
+.legend-dot--flagged { background-color: var(--warn); }
+.legend-dot--unanswered { background-color: var(--surface); border: 1px solid var(--border-strong); }
+
+/* 9. Review View, RA 5527 MTLE Summary & Score History
+   -------------------------------------------------------------------------- */
+.verdict-banner {
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--navy);
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.verdict-banner.passed {
+  background-color: var(--pass-bg);
+  border-color: var(--pass-border);
+  border-left-color: var(--pass);
+}
+
+.verdict-banner.mlt {
+  background-color: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-left-color: var(--warn);
+}
+
+.verdict-banner.failed {
+  background-color: var(--fail-bg);
+  border-color: var(--fail-border);
+  border-left-color: var(--fail);
+}
+
+.verdict-banner__score {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+/* Statutory RA 5527 Criteria Cards */
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.criteria-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+}
+
+.criteria-card__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+  margin-bottom: 0.3rem;
+}
+
+.criteria-card__value {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.25rem;
+}
+
+.criteria-card__rule {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Formal Data Tables (Board Rating & Score History) */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.formal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  background-color: var(--surface);
+}
+
+.formal-table thead th {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 2px solid var(--gold);
+  white-space: nowrap;
+}
+
+.formal-table tbody td {
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.formal-table tbody tr:hover {
+  background-color: var(--surface-muted);
+}
+
+.formal-table tfoot td {
+  padding: 0.8rem 0.9rem;
+  background-color: var(--gold-light);
+  border-top: 2px solid var(--navy);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+
+/* Fixed-Height Chart Wrapper */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 18rem;
+  padding: 1rem 1.25rem;
+}
+
+/* Review Item Card */
+.review-item {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.review-item--correct { border-left-color: var(--pass); }
+.review-item--incorrect { border-left-color: var(--fail); }
+.review-item--unanswered { border-left-color: var(--warn); }
+
+/* 10. In-Page Modal & Toast Notifications
+   -------------------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(9, 23, 45, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-dialog__header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-muted);
+}
+
+.modal-dialog__body {
+  padding: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.modal-dialog__footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.toast-container {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast {
+  min-width: 260px;
+  max-width: 380px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--navy);
+  color: #FFFFFF;
+  border-left: 4px solid var(--gold);
+  box-shadow: var(--shadow-md);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.toast--pass { border-left-color: #34D399; }
+.toast--fail { border-left-color: #F87171; }
+
+/* 11. Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .exam-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .navigator-panel {
+    position: static;
+  }
+
+  .q-nav-grid {
+    grid-template-columns: repeat(10, 1fr);
+    max-height: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-grid,
+  .subject-grid,
+  .criteria-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-header__inner {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+    min-height: auto;
+  }
+
+  .portal-nav {
+    width: 100%;
+    height: auto;
+    overflow-x: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 0.25rem;
+  }
+
+  .nav-btn {
+    padding: 0.55rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  .exam-sticky-bar {
+    top: 0;
+  }
+
+  .q-nav-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .portal-main {
+    padding: 1.1rem 0.85rem 2.25rem;
+  }
+
+  .question-panel {
+    padding: 1.1rem;
+  }
+
+  .metrics-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-strip__cell {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .metrics-strip__cell:last-child {
+    border-bottom: none;
+  }
+}
+
+/* 12. Print Stylesheet (Official Rating Sheet)
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF;
+    color: #000000;
+    font-size: 10pt;
+  }
+
+  .no-print,
+  .portal-header,
+  .filter-bar,
+  .exam-sticky-bar,
+  .navigator-panel,
+  .modal-overlay,
+  .toast-container,
+  .btn {
+    display: none !important;
+  }
+
+  .portal-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .formal-card,
+  .verdict-banner,
+  .criteria-card {
+    box-shadow: none;
+    border: 1px solid #94A3B8;
+    break-inside: avoid;
+  }
+
+  .formal-table thead th {
+    background-color: #0F2342 !important;
+    color: #FFFFFF !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .formal-table tr {
+    break-inside: avoid;
+  }
+}
